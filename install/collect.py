@@ -7,7 +7,7 @@ tools/scan.py runs over the result. Nothing is committed.
   python install/collect.py [--only claude|project|mcp] [--dry-run]
 
 Run it on the machine that has the originals (the Windows side of the Legion today). Paths starting with ~ are
-the current user's home; $NAME is read from the environment.
+the current user's home; $NAME is read from the environment (LEGION_ROOT: the private project repo).
 """
 import argparse
 import fnmatch
@@ -31,6 +31,8 @@ TEXT_EXT = {".py", ".js", ".mjs", ".ts", ".tsx", ".json", ".md", ".txt", ".toml"
 
 
 def home(p: str) -> Path:
+    if "$LEGION_ROOT" in p and not os.environ.get("LEGION_ROOT"):
+        sys.exit("LEGION_ROOT is not set: point it at the private project repo before running collect.py")
     p = os.path.expandvars(p)   # "$LEGION_ROOT": the private project repo, set on the machine that has it
     return Path(p.replace("~", str(Path.home()), 1)) if p.startswith("~") else Path(p)
 

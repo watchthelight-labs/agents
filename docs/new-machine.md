@@ -36,7 +36,7 @@ Start `claude` in any folder. You should see four "watchthelight boot" blocks at
 ## Keeping both machines in step
 
 - Change a skill or hook on one machine.
-- On that machine, run `python install/collect.py` in this repo. It copies the published files back, sanitizes them and runs the scan. Then commit and push.
+- On that machine, set `LEGION_ROOT` to the folder of the private project repo, then run `python install/collect.py` in this repo. It copies the published files back, sanitizes them and runs the scan. Then commit and push.
 - On the other machine, run `python3 install/install.py --pull`.
 
 On the Legion, Windows is where `collect.py` normally runs. The private replacement list it needs (`~/.config/agents/private.json`) is kept in the private project repo.

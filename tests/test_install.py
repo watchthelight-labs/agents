@@ -1,5 +1,6 @@
 # <wtl> project: agents | file: tests/test_install.py | author: watchthelight </wtl>
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -93,6 +94,35 @@ class MergeSettings(unittest.TestCase):
         s = self.read()
         self.assertEqual(entries(s, "PreToolUse", "my-tool"), [own])
         self.assertEqual(len(entries(s, "PreToolUse", "guardrails.py")), 1)
+
+
+class CollectNeedsLegionRoot(unittest.TestCase):
+    """collect.py reads the private project repo from $LEGION_ROOT and must say so when it is unset."""
+
+    def run_collect(self, **env):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        cfg = Path(tmp.name) / ".config" / "agents"
+        cfg.mkdir(parents=True)
+        (cfg / "private.json").write_text(json.dumps({"replace": []}), encoding="utf-8")
+        base = {"HOME": tmp.name, "USERPROFILE": tmp.name, "PATH": os.environ.get("PATH", ""),
+                "SYSTEMROOT": os.environ.get("SYSTEMROOT", "")}
+        base.update(env)
+        return subprocess.run([sys.executable, str(ROOT / "install" / "collect.py"), "--only", "project", "--dry-run"],
+                              capture_output=True, text=True, timeout=60, env=base, cwd=tmp.name)
+
+    def test_unset_variable_stops_with_a_clear_message(self):
+        r = self.run_collect()
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("LEGION_ROOT is not set", r.stderr + r.stdout)
+
+    def test_set_variable_is_used(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        r = self.run_collect(LEGION_ROOT=tmp.name)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertNotIn("not set", r.stderr + r.stdout)
+        self.assertIn("MISSING", r.stdout)
 
 
 if __name__ == "__main__":
