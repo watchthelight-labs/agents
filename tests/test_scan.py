@@ -34,6 +34,18 @@ class Scan(unittest.TestCase):
     def test_known_placeholder_users_pass(self):
         self.assertEqual(scan(b"C:/Users/you/project and /home/runner/work\n")[0], 0)
 
+    def test_private_repo_name_and_local_folders_are_found(self):
+        hk, rea = "Hack" + "intosh", "R" + "EA"
+        for bad in ("the private " + "project" + "-legion repo", "root C:/Us" + "ers/" + hk + "/x",
+                    "root C:\\Us" + "ers\\" + rea + "\\_toolkit", "see ~/" + hk + "/evidence",
+                    "see /ho" + "me/me2/" + hk):
+            self.assertEqual(scan((bad + "\n").encode())[0], 1, bad)
+
+    def test_neutral_words_and_variables_pass(self):
+        for good in ("the private project repo in $LEGION_ROOT", "Hackintosh drivers and legion-hackintosh notes",
+                     "C:/Users/<workspace>/tools and ~/src/agents", "path $LEGION_ROOT/evidence/native"):
+            self.assertEqual(scan((good + "\n").encode())[0], 0, good)
+
     def test_utf16_file_is_scanned(self):
         code, out = scan(("key " + TOKEN + "\n").encode("utf-16"))
         self.assertEqual(code, 1, out)

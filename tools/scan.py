@@ -6,7 +6,8 @@
 
 Looks for tokens and keys, private addresses (including Tailscale's 100.64.0.0/10), personal e-mail addresses
 (only admin@watchthelight.org and example addresses are allowed), Discord webhook URLs and long numeric ids,
-home-folder paths with a real user name, and SSH private keys. Lines can opt out with "scan:allow" when the value
+home-folder paths with a real user name (no account or workspace folder is exempt), the name of the private
+project repo and its local folder, and SSH private keys. Lines can opt out with "scan:allow" when the value
 is a deliberate fake (test fixtures). Files are read as UTF-8, UTF-16 (with a byte order mark) or Latin-1;
 a binary file is named on stderr as skipped.
 """
@@ -36,9 +37,10 @@ PATTERNS = [
     (re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/-]{24,}"), "bearer token"),
     (re.compile(r"(?i)\b(?:password|passwd|secret|api[_-]?key|token)\s*[:=]\s*['\"][^'\"\s]{12,}['\"]"), "credential literal"),
     (re.compile(r"(?i)ntfy\.sh/[A-Za-z0-9_-]{6,}"), "ntfy topic"),
-    # "Hackintosh" is the Windows account that holds the project repo, not a person;
-    # "REA" is the reverse engineering workspace folder, not a person either
-    (re.compile(r"(?i)(?:[A-Za-z]:\\\\?Users\\\\?|/Users/|/home/)(?!you\b|USER\b|agent\b|me\b|example\b|runner\b|Shared\b|Public\b|ubuntu\b|Hackintosh\b|REA\b|<)[A-Za-z][\w.-]+"), "home path with a user name"),
+    # no account or workspace folder is exempt: skills name the private project repo through $LEGION_ROOT
+    (re.compile(r"(?i)(?:[A-Za-z]:\\\\?Users\\\\?|/Users/|/home/)(?!you\b|USER\b|agent\b|me\b|example\b|runner\b|Shared\b|Public\b|ubuntu\b|<)[A-Za-z][\w.-]+"), "home path with a user name"),
+    (re.compile(r"(?i)\bproject-legion\b"), "name of the private project repo"),
+    (re.compile(r"(?i)(?:~|\$HOME|%USERPROFILE%)[/\\]Hackintosh\b"), "local folder of the private project repo"),
     (re.compile(r"\b\d{17,20}\b"), "long numeric id (Discord/snowflake?)"),
 ]
 IPV4 = re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(?![\d.])")
