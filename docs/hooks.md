@@ -1,7 +1,7 @@
 <!-- <wtl> project: agents | file: docs/hooks.md | author: watchthelight </wtl> -->
 # Hooks
 
-All in [claude/hooks/](../claude/hooks), wired by [settings.template.json](../claude/settings.template.json). Every Python hook reads one JSON object on stdin and never raises: a hook bug must never block a session (`cchooks.py` has the shared plumbing).
+All in [claude/hooks/](../claude/hooks), wired by [settings.template.json](../claude/settings.template.json). Every Python hook reads one JSON object on stdin and never raises: a hook bug must never block a session (`cchooks.py` has the shared plumbing). A broken guardrail still lets the command through, but it leaves a `guardrail-error` row in `~/.claude/cmdlog.jsonl`.
 
 | When | Hook | What it does |
 |---|---|---|

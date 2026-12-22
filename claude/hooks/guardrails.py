@@ -8,9 +8,28 @@ prompt). Silent on no match. Every decision is also logged to cmdlog.jsonl.
 import json, os, re, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import cchooks as H  # noqa: E402
 
-RULES = os.path.join(H.CLAUDE_DIR, "guardrails.json")
+RULES = os.path.join(os.path.expanduser("~"), ".claude", "guardrails.json")
+
+
+def log_error(what, err, d=None):
+    """One cmdlog row 'guardrail-error' (never the command text). The hook still allows, but no longer silently."""
+    d = d or {}
+    row = {"ts": time.time(), "sess": (d.get("session_id") or "")[:8], "cwd": d.get("cwd") or "",
+           "tool": d.get("tool_name") or "", "event": "guardrail-error", "rule": what,
+           "cmd": f"guardrail-error: {what}", "err": f"{type(err).__name__}: {err}"[:200], "ok": False}
+    try:
+        with open(os.path.join(os.path.dirname(RULES), "cmdlog.jsonl"), "a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
+try:
+    import cchooks as H  # noqa: E402
+except Exception as e:  # for example ~/.claude/statusline.py is missing
+    H = None
+    IMPORT_ERROR = e
 
 
 def check_fires(check):
@@ -28,19 +47,26 @@ def check_fires(check):
 
 
 def main():
+    if H is None:
+        log_error("import", IMPORT_ERROR)
+        return
     d = H.read_input()
     tool = d.get("tool_name") or ""
     inp = d.get("tool_input") or {}
     cwd = d.get("cwd") or ""
     subj = H.subject_of(tool, inp)
-    cfg = H.load_json(RULES, {})
+    cfg = H.load_json(RULES, None)
+    if not isinstance(cfg, dict):
+        if os.path.exists(RULES):
+            log_error("rules-file", ValueError("guardrails.json is not a JSON object"), d)
+        cfg = {}
     for rule in cfg.get("rules") or []:
-        if not rule.get("enabled", True):
-            continue
-        tools = rule.get("tools") or "*"
-        if tools != "*" and tool not in tools:
-            continue
         try:
+            if not rule.get("enabled", True):
+                continue
+            tools = rule.get("tools") or "*"
+            if tools != "*" and tool not in tools:
+                continue
             if not re.search(rule.get("pattern") or "(?!)", subj, re.I | re.S):
                 continue
             unl = rule.get("unless")
@@ -49,7 +75,8 @@ def main():
             cw = rule.get("cwd")
             if cw and not re.search(cw, cwd, re.I):
                 continue
-        except re.error:
+        except Exception as e:  # a broken rule must not switch off the others
+            log_error(str(rule.get("name", "rule")) if isinstance(rule, dict) else "rule", e, d)
             continue
         if rule.get("check") and not check_fires(rule["check"]):
             continue
@@ -75,5 +102,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except Exception:
-        pass
+    except Exception as e:
+        log_error("main", e)
