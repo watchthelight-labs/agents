@@ -74,5 +74,34 @@ class FailureIsLogged(unittest.TestCase):
             shutil.rmtree(home, True)
 
 
+SCRATCH = "C:/Users/x/AppData/Local/Temp/claude/s1"
+
+
+def denied(cmd, cwd="C:/work"):
+    out, _ = run_hook("guardrails.py", bash(cmd, cwd), None)
+    return "guardrail:" in out
+
+
+class RecursiveDelete(unittest.TestCase):
+    def test_cwd_in_the_scratchpad_does_not_excuse_another_target(self):
+        self.assertTrue(denied("rm -rf C:/important", SCRATCH))
+
+    def test_another_mention_of_tmp_does_not_excuse_the_target(self):
+        self.assertTrue(denied("rm -rf C:/important && ls /tmp/x"))
+        self.assertTrue(denied("echo /tmp/a; rm -rf C:/important"))
+        self.assertTrue(denied("Remove-Item C:\\important -Recurse -Force; echo $TMPDIR/x"))
+
+    def test_scratchpad_targets_stay_allowed(self):
+        self.assertFalse(denied("rm -rf /tmp/build"))
+        self.assertFalse(denied("rm -rf $TMPDIR/build"))
+        self.assertFalse(denied("rm -rf " + SCRATCH + "/out"))
+        self.assertFalse(denied("cd x && rm -rf /tmp/build && ls"))
+
+    def test_plain_deletes_stay_allowed(self):
+        self.assertFalse(denied("rm -f C:/work/a.txt"))
+        self.assertFalse(denied("rm -r C:/work/old"))
+        self.assertFalse(denied("rm --force C:/work/a.txt"))
+
+
 if __name__ == "__main__":
     unittest.main()

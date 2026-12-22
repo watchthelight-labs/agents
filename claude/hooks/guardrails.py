@@ -32,6 +32,16 @@ except Exception as e:  # for example ~/.claude/statusline.py is missing
     IMPORT_ERROR = e
 
 
+SEPARATORS = re.compile(r";|&&|\|\||\||[\r\n]")
+
+
+def segment_at(text, pos):
+    """The part of a command line (between ; | && or a line break) that contains position pos."""
+    start = max([m.end() for m in SEPARATORS.finditer(text, 0, pos)] or [0])
+    m = SEPARATORS.search(text, pos)
+    return text[start:m.start() if m else len(text)]
+
+
 def check_fires(check):
     """Optional live probe: the rule fires only when the command's exit code
     equals deny_if_exit (default 0)."""
@@ -67,10 +77,11 @@ def main():
             tools = rule.get("tools") or "*"
             if tools != "*" and tool not in tools:
                 continue
-            if not re.search(rule.get("pattern") or "(?!)", subj, re.I | re.S):
+            hits = list(re.finditer(rule.get("pattern") or "(?!)", subj, re.I | re.S))
+            if not hits:
                 continue
-            unl = rule.get("unless")
-            if unl and re.search(unl, subj + "\n" + cwd, re.I | re.S):
+            unl = rule.get("unless")  # tested on the matched command only, not on the rest of the line or the cwd
+            if unl and all(re.search(unl, segment_at(subj, h.start()), re.I | re.S) for h in hits):
                 continue
             cw = rule.get("cwd")
             if cw and not re.search(cw, cwd, re.I):
