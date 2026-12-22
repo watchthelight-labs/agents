@@ -7,7 +7,8 @@
 Looks for tokens and keys, private addresses (including Tailscale's 100.64.0.0/10), personal e-mail addresses
 (only admin@watchthelight.org and example addresses are allowed), Discord webhook URLs and long numeric ids,
 home-folder paths with a real user name, and SSH private keys. Lines can opt out with "scan:allow" when the value
-is a deliberate fake (test fixtures).
+is a deliberate fake (test fixtures). Files are read as UTF-8, UTF-16 (with a byte order mark) or Latin-1;
+a binary file is named on stderr as skipped.
 """
 import ipaddress
 import re
@@ -72,6 +73,21 @@ def ip_bad(s: str) -> bool:
     return True   # private, Tailscale (100.64/10) and public addresses all point at a real machine
 
 
+def decode(raw: bytes):
+    """Text of a file as UTF-8, UTF-16 (with a byte order mark) or Latin-1; None for a binary file."""
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        try:
+            return raw.decode("utf-16")
+        except UnicodeDecodeError:
+            return None
+    if b"\x00" in raw:
+        return None
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return raw.decode("latin-1")
+
+
 def ignored(rel: str, globs) -> bool:
     import fnmatch
     rel = rel.replace("\\", "/")
@@ -85,11 +101,15 @@ def main():
     for p in files(sys.argv[1:]):
         if p.suffix.lower() in SKIP_EXT or (ROOT in p.parents and ignored(str(p.relative_to(ROOT)), globs)):
             continue
-        try:
-            text = p.read_text(encoding="utf-8")
-        except (UnicodeDecodeError, OSError):
-            continue
         rel = p.relative_to(ROOT) if ROOT in p.parents else p
+        try:
+            raw = p.read_bytes()
+        except OSError:
+            continue
+        text = decode(raw)
+        if text is None:
+            print(f"{rel}: skipped, binary file (not scanned)", file=sys.stderr)
+            continue
         for n, line in enumerate(text.splitlines(), 1):
             if "scan:allow" in line:
                 continue
@@ -97,7 +117,7 @@ def main():
                 if rx.search(line):
                     hits.append(f"{rel}:{n}: {what}")
             for m in IPV4.finditer(line):
-                if ip_bad(m.group(1)) and not re.search(r"(?i)version|\bv\d", line[max(0, m.start() - 12):m.start()]):
+                if ip_bad(m.group(1)) and not re.search(r"(?i)version|\bv\d|\bv$", line[max(0, m.start() - 12):m.start()]):
                     hits.append(f"{rel}:{n}: IP address")
             for m in EMAIL.finditer(line):
                 e = m.group(0).lower()
