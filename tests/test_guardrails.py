@@ -91,16 +91,39 @@ class RecursiveDelete(unittest.TestCase):
         self.assertTrue(denied("echo /tmp/a; rm -rf C:/important"))
         self.assertTrue(denied("Remove-Item C:\\important -Recurse -Force; echo $TMPDIR/x"))
 
+    def test_long_option_forms_are_caught(self):
+        self.assertTrue(denied("rm --recursive --force C:/important"))
+        self.assertTrue(denied("rm --force -r C:/important"))
+        self.assertTrue(denied("rm -r --force C:/important"))
+
     def test_scratchpad_targets_stay_allowed(self):
         self.assertFalse(denied("rm -rf /tmp/build"))
         self.assertFalse(denied("rm -rf $TMPDIR/build"))
         self.assertFalse(denied("rm -rf " + SCRATCH + "/out"))
         self.assertFalse(denied("cd x && rm -rf /tmp/build && ls"))
+        self.assertFalse(denied("rm --recursive --force /tmp/build"))
 
     def test_plain_deletes_stay_allowed(self):
         self.assertFalse(denied("rm -f C:/work/a.txt"))
         self.assertFalse(denied("rm -r C:/work/old"))
         self.assertFalse(denied("rm --force C:/work/a.txt"))
+
+
+class ForcePush(unittest.TestCase):
+    def test_forced_refspec_is_caught(self):
+        self.assertTrue(denied("git push origin +main"))
+        self.assertTrue(denied("git push origin HEAD:+main"))
+        self.assertTrue(denied("git push origin +main:main"))
+
+    def test_existing_forms_still_caught(self):
+        self.assertTrue(denied("git push --force origin main"))
+        self.assertTrue(denied("git push -f"))
+        self.assertTrue(denied("git push --force-with-lease"))
+
+    def test_normal_pushes_stay_allowed(self):
+        self.assertFalse(denied("git push origin main"))
+        self.assertFalse(denied("git push -u origin feature/a+b"))
+        self.assertFalse(denied("git push --follow-tags"))
 
 
 if __name__ == "__main__":

@@ -25,13 +25,13 @@
     {
       "name": "git-force-push",
       "tools": ["Bash", "PowerShell"],
-      "pattern": "\\bgit\\b[^|;&]*\\bpush\\b[^|;&]*(\\s--force\\b|\\s-f\\b|\\s--force-with-lease\\b)",
+      "pattern": "\\bgit\\b[^|;&]*\\bpush\\b[^|;&]*(\\s--force\\b|\\s-f\\b|\\s--force-with-lease\\b|\\s\\+\\S|:\\+)",
       "reason": "Force push rewrites remote history."
     },
     {
       "name": "recursive-delete",
       "tools": ["Bash", "PowerShell"],
-      "pattern": "\\brm\\s+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r|-r\\s+-f|-f\\s+-r)\\b|\\bRemove-Item\\b[^|;]*-Recurse[^|;]*-Force|\\bRemove-Item\\b[^|;]*-Force[^|;]*-Recurse|\\brmdir\\s+/s\\b|\\brd\\s+/s\\b",
+      "pattern": "\\brm\\s+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r|-r\\s+-f|-f\\s+-r)\\b|\\brm\\b[^|;&]*(--recursive\\b[^|;&]*(--force\\b|\\s-[a-z]*f\\b)|--force\\b[^|;&]*(--recursive\\b|\\s-[a-z]*r\\b)|\\s-[a-z]*r[a-z]*\\s[^|;&]*--force\\b)|\\bRemove-Item\\b[^|;]*-Recurse[^|;]*-Force|\\bRemove-Item\\b[^|;]*-Force[^|;]*-Recurse|\\brmdir\\s+/s\\b|\\brd\\s+/s\\b",
       "unless": "AppData[\\\\/]Local[\\\\/]Temp[\\\\/]claude|\\$TMPDIR|\\$env:TEMP|\\$LOCALAPPDATA/Temp/claude|(^|\\s)/tmp/",
       "reason": "Recursive delete outside the scratchpad: confirm the exact target with the user."
     },
