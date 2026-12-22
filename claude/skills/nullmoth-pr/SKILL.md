@@ -51,8 +51,9 @@ fine; disguise is not.
    `evidence/native/N-xx/`). Card: RTX 5070 Laptop (GB206, 10DE:2D18), macOS 26.7.1 (25G241), Lenovo Legion 5 15IAX10.
    Short. No "Fixes #" unless an issue exists. The attestation line is not included; GitHub adds the template when the
    PR is opened on the web, and `nullpr` posts the file as given.
-7. **Lint.** `python3 ~/.claude/skills/humanize/scripts/slop_lint.py <draft>` must report 0 hard; fix soft hits that
-   read like a machine. No em dashes.
+7. **Lint.** `python3 ~/.claude/skills/humanize/scripts/slop_lint.py <draft>` when that file exists, else
+   `python3 scripts/upstream/lint_public.py <draft>` in the project root (`$LEGION_ROOT`, else `~/Hackintosh` or
+   `C:/Users/Hackintosh`). It must report 0 hard; fix soft hits that read like a machine. No em dashes.
 8. **Patch and record.** `git format-patch -1 HEAD --stdout > 0001-<name>.patch`; note branch, commit, files and build
    result in the handoff; `remember` the state under project:legion-hackintosh.
 9. **Hand over.** Tell Bash the branch, the draft path and the `nullpr` line to run. Do not push, do not open the PR,

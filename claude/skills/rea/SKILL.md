@@ -32,7 +32,7 @@ Check `rea --help` for the exact command names of this version before relying on
 - **Read-only on the system.** No SIP, AMFI, NVRAM, kext or boot-config change comes out of an RE session. Findings go in the repo as evidence.
 - **Audit before third-party code.** No new tool, mirror or release runs before `research/repository-audits/<name>.md` exists. Never use `install.sh`, `npx`, `rea setup`, `rea update`, `@latest`, Hopper, or any REA look-alike repo (the audit has the list; `ReverseEngineer-Anything/REA-Github` ships malware).
 - **Evidence in the repo.** Save raw outputs under `evidence/native/<N-xx or topic>/` (redacted: no serials, MACs, keys), and link them from the tracker row and the handoff.
-- Public text passes `slop_lint.py` and has no em dashes. No private paths, serials or SMBIOS data in anything exported.
+- Public text passes `~/.claude/skills/humanize/scripts/slop_lint.py` where that exists, else `scripts/upstream/lint_public.py` in the project root, and has no em dashes. No private paths, serials or SMBIOS data in anything exported.
 
 ## Evidence discipline (from REA)
 
