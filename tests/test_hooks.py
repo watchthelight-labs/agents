@@ -38,5 +38,32 @@ class Nudge(unittest.TestCase):
         self.assertEqual(self.since_save(["mcp__watchthelight__search_memory", "Bash"]), 1)
 
 
+BEARER = "Authorization: Bearer " + "A1b2C3d4" * 5
+GH = "ghp_" + "a1B2c3D4e5" * 4
+
+
+def post(cmd, err=""):
+    return {"hook_event_name": "PostToolUse", "tool_name": "Bash", "tool_input": {"command": cmd},
+            "tool_response": {"stderr": err}, "cwd": "C:/work", "session_id": "s1"}
+
+
+class Retention(unittest.TestCase):
+    def test_precompact_removes_old_state_files_only(self):
+        import time
+        state = _env.CLAUDE / "compact-state"
+        state.mkdir(exist_ok=True)
+        old, new = state / "old-session.md", state / "new-session.md"
+        old.write_text("x")
+        new.write_text("x")
+        t = time.time() - 60 * 24 * 3600
+        os.utime(old, (t, t))
+        tp = transcript(str(_env.HOME), [])
+        _env.run_hook("compact_guard.py", {"hook_event_name": "PreCompact", "session_id": "cur",
+                                           "transcript_path": tp})
+        self.assertFalse(old.exists())
+        self.assertTrue(new.exists())
+        self.assertTrue((state / "cur.md").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

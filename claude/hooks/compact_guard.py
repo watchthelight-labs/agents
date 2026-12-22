@@ -79,6 +79,22 @@ def render(sess, info):
     return "\n".join(out) + "\n"
 
 
+def prune(now=None):
+    """Delete saved states older than MAX_AGE (they are never read again)."""
+    now = now or time.time()
+    try:
+        names = os.listdir(STATE_DIR)
+    except OSError:
+        return
+    for n in names:
+        p = os.path.join(STATE_DIR, n)
+        try:
+            if n.endswith((".md", ".tmp")) and now - os.path.getmtime(p) > MAX_AGE:
+                os.remove(p)
+        except OSError:
+            pass
+
+
 def main():
     d = H.read_input()
     ev = d.get("hook_event_name") or ""
@@ -92,6 +108,7 @@ def main():
             return
         info = collect(tp)
         os.makedirs(STATE_DIR, exist_ok=True)
+        prune()
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             f.write(render(sess, info))
