@@ -101,7 +101,7 @@ def main():
                        "and wait for an explicit go-ahead.")
         H.append_jsonl(H.CMDLOG, {
             "ts": time.time(), "sess": (d.get("session_id") or "")[:8], "cwd": cwd,
-            "tool": tool, "cmd": subj[:500], "event": "guardrail",
+            "tool": tool, "cmd": H.redact(subj)[:500], "event": "guardrail",
             "rule": name, "decision": action, "ok": False})
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse",

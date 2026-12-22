@@ -47,6 +47,44 @@ def post(cmd, err=""):
             "tool_response": {"stderr": err}, "cwd": "C:/work", "session_id": "s1"}
 
 
+class Redaction(unittest.TestCase):
+    def test_audit_row_hides_tokens_in_command_and_error(self):
+        _, rows = _env.run_hook("audit.py", post("curl -H '" + BEARER + "' https://x.test", "bad " + GH))
+        text = json.dumps(rows)
+        self.assertNotIn("A1b2C3d4A1b2", text)
+        self.assertNotIn(GH, text)
+        self.assertIn("curl -H", text)
+
+    def test_audit_row_keeps_ordinary_commands_unchanged(self):
+        cmd = "git commit -m 'fix token handling in the parser' && ls src/sk-learn"
+        _, rows = _env.run_hook("audit.py", post(cmd, "warning: nothing to do"))
+        self.assertEqual((rows[0]["cmd"], rows[0]["err"]), (cmd, "warning: nothing to do"))
+
+    def test_ledger_prompt_and_compact_state_hide_tokens(self):
+        import compact_guard
+        import turn_end
+        tp = transcript(str(_env.HOME), [])
+        rec = {"timestamp": "t", "type": "user", "message": {"content": "use " + GH + " for the upload"}}
+        with open(tp, "w", encoding="utf-8") as f:
+            f.write(json.dumps(rec) + "\n")
+        self.assertNotIn(GH, turn_end.turn_details(tp, 0)[0])
+        self.assertNotIn(GH, json.dumps(compact_guard.collect(tp)))
+
+    def test_guardrail_row_hides_tokens(self):
+        cmd = "rm -rf C:/x https://u:" + GH + "@h.test/r"
+        _, rows = _env.run_hook("guardrails.py", {"tool_name": "Bash", "session_id": "s", "cwd": "C:/w",
+                                                  "tool_input": {"command": cmd}}, None)
+        self.assertTrue(rows and rows[0]["event"] == "guardrail")
+        self.assertNotIn(GH, json.dumps(rows))
+
+
+    @unittest.skipIf(os.name == "nt", "file modes are not used on Windows")
+    def test_new_log_file_is_owner_only(self):
+        _env.CMDLOG.unlink(missing_ok=True)
+        _env.run_hook("audit.py", post("ls"))
+        self.assertEqual(_env.CMDLOG.stat().st_mode & 0o077, 0)
+
+
 class Retention(unittest.TestCase):
     def test_precompact_removes_old_state_files_only(self):
         import time

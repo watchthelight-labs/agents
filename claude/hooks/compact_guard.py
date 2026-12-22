@@ -32,7 +32,7 @@ def collect(tp):
         if t == "system" and rec.get("subtype") == "compact_boundary":
             compactions += 1
         elif t == "user" and H.is_real_prompt(rec):
-            txt = H.prompt_text(m.get("content")).strip()
+            txt = H.redact(H.prompt_text(m.get("content"))).strip()
             if re.fullmatch(r"/[\w-]+(\s+\S+){0,2}", txt):
                 continue  # bare slash command (/compact, /exit ...), no task content
             prompts.append(txt)
@@ -53,7 +53,7 @@ def collect(tp):
                         seen.add(p)
                         files.append(p)
                 elif n in H.SHELL_TOOLS and i.get("run_in_background"):
-                    bg.append(" ".join(str(i.get("command") or "").split())[:160])
+                    bg.append(" ".join(H.redact(i.get("command")).split())[:160])
     return {"prompts": prompts[-6:], "constraints": list(dict.fromkeys(constraints))[-12:],
             "files": files[-40:], "bg": bg[-5:], "compactions": compactions,
             "cwd": cwd, "branch": branch}

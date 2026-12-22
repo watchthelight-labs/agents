@@ -31,11 +31,11 @@ def main():
         err = str(d.get("error") or resp or "")
     row = {"ts": time.time(), "sess": (d.get("session_id") or "")[:8],
            "cwd": d.get("cwd") or "", "tool": tool,
-           "cmd": H.subject_of(tool, inp)[:500], "ok": ok}
+           "cmd": H.redact(H.subject_of(tool, inp))[:500], "ok": ok}
     if d.get("duration_ms") is not None:
         row["dur_ms"] = d.get("duration_ms")
     if err.strip():
-        row["err"] = err.strip()[:200]
+        row["err"] = H.redact(err.strip())[:200]
     if tool in H.SHELL_TOOLS and isinstance(inp, dict) and inp.get("run_in_background"):
         row["bg"] = True
     H.append_jsonl(H.CMDLOG, row)
