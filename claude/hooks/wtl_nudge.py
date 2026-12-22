@@ -13,7 +13,7 @@ import cchooks as H  # noqa: E402
 
 THRESHOLD = 8
 WTL_DIR = os.path.join(H.STATE_DIR, "wtl")
-SAVE_TOOL = re.compile(r"^mcp__.*__remember$")
+SAVE_TOOL = re.compile(r"^mcp__(?:claude_ai_)?watchthelight__remember$")  # not another server's remember
 
 
 def scan(path, state):
