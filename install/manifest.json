@@ -45,7 +45,7 @@
   }
  },
  "project_skills": {
-  "root": "C:/Users/Hackintosh",
+  "root": "$LEGION_ROOT",
   "skill_dirs": {
    "skills/legion-boot-screen": "claude-web/skills/legion-boot-screen"
   },

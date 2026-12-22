@@ -8,7 +8,7 @@ description: Scan every project related to one of our watchthelight-labs project
 Run these in order, without asking, and report briefly at the end (actionable items first). Same steps on Windows, macOS and a cloud run.
 
 **Where things are**
-- Project root (private project-legion): `$LEGION_ROOT`, else the first that exists of `C:\Users\Hackintosh`, `~/Hackintosh`, `~/src/project-legion`, `~/project-legion`. It holds `research/upstream/watchlist.json` (what to follow, edit by hand), `state.json` (cursors), `redaction-map.json` (private, never published) and `scripts/upstream/scan.py`.
+- Project root (the private project repo): `$LEGION_ROOT`. If it is not set, ask where the private project repo is and do not guess. It holds `research/upstream/watchlist.json` (what to follow, edit by hand), `state.json` (cursors), `redaction-map.json` (private, never published) and `scripts/upstream/scan.py`.
 - Research repo (public): `~/src/research` (clone `watchthelight-labs/research` if missing). Write-ups go to `scout/<target>/<YYYY-MM-DD>.md`, run reports to `scout/reports/<YYYY-MM-DD>.md`, logs to `logs/` through `tools/ingest.py`.
 - Labs checkouts: `~/src/<repo>` (clone if missing). Commit as `watchthelight <admin@watchthelight.org>`, lowercase, no AI attribution, no em dashes.
 - Targets and their labs repo, credit section and keywords: in the watchlist (`xe`, `nvgfx`, `mt7925-wifi`, `mt7925-wifi-native`, `mt7925-bt`, `legion-efi`, `cpu-power`, `audio`, `i2c`, `ite-kbd`, `cbmr`).

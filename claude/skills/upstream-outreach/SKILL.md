@@ -14,7 +14,7 @@ Speak as Bash, in his voice: short, plain, specific, hand-written feel. Run the 
 - A credit request needs **copied code or shipped binaries** with file-level proof. Using an idea or finding of ours is not enough.
 
 **Where things are**
-- Project root (private project-legion): `$LEGION_ROOT`, else the first that exists of `C:\Users\Hackintosh`, `~/Hackintosh`, `~/src/project-legion`, `~/project-legion`. Tracker `scripts/tracker.py`, watchlist `research/upstream/watchlist.json` (`fingerprints` block), scanner `scripts/upstream/credit_scan.py`, linter `scripts/upstream/lint_public.py`, draft queue `research/upstream/outreach/<YYYY-MM-DD>.md` (private, committed to project-legion).
+- Project root (the private project repo): `$LEGION_ROOT`. If it is not set, ask where the private project repo is and do not guess. Tracker `scripts/tracker.py`, watchlist `research/upstream/watchlist.json` (`fingerprints` block), scanner `scripts/upstream/credit_scan.py`, linter `scripts/upstream/lint_public.py`, draft queue `research/upstream/outreach/<YYYY-MM-DD>.md` (private, committed to the private project repo).
 - Research repo (public): `~/src/research` (scout write-ups and reports).
 - Git pushes from an elevated Windows session: `credential.helper '!gh auth git-credential'`.
 
@@ -37,12 +37,12 @@ Speak as Bash, in his voice: short, plain, specific, hand-written feel. Run the 
    - One message per thread per run. Answer what they asked first.
    - The repo's rules: read CONTRIBUTING if present (nullmoth closes AI-written issues; Bash also told others not to post AI-generated comments, so ours must read hand-written: short sentences, no headings in a two-paragraph reply, no bullet walls, no "Great question").
    - Not where a note says Bash handles it himself, and never a PR or a PR attestation on his behalf.
-   - Public text rules: humanize, no em dashes, no AI trailers, no hype; `python scripts/upstream/lint_public.py <file>` must report 0 hard hits. Never an identity: no serials, MLB, ROM, MAC, Gmail, home paths, private repo links (project-legion is private: link the public labs repo, research repo or a commit instead).
+   - Public text rules: humanize, no em dashes, no AI trailers, no hype; `python scripts/upstream/lint_public.py <file>` must report 0 hard hits. Never an identity: no serials, MLB, ROM, MAC, Gmail, home paths, private repo links (the private project repo is not for public text: link the public labs repo, research repo or a commit instead).
    - Translate if the thread is in another language? No: write in English, short and simple, unless the person wrote to us in English already; a one-line note in their language is fine when they clearly do not read English.
 4. **Post or queue.**
    - Write each message to `<scratch>/posts/<repo>-<n>.md`, lint it.
    - (a) to (e), on any repo whose rules allow it: comments with `gh api repos/OWNER/REPO/issues/N/comments -F body=@file --jq .html_url`, new issues (first contact, credit) with `gh issue create -R OWNER/REPO -t <title> -F file`. If it bears on one of our labs issues, add a one-line cross-link comment there too.
-   - Only what cannot go out (AI-forbidding repo, Discord or email, Bash-handled thread): append to the draft queue `research/upstream/outreach/<date>.md` as a numbered entry (target URL, kind, why, the proof links, the exact text). Commit the queue to project-legion.
+   - Only what cannot go out (AI-forbidding repo, Discord or email, Bash-handled thread): append to the draft queue `research/upstream/outreach/<date>.md` as a numbered entry (target URL, kind, why, the proof links, the exact text). Commit the queue to the private project repo.
    - With `--dry-run`: queue everything, post nothing.
    - To fix our own earlier comment (a wrong number, a broken link): `gh api -X PATCH repos/OWNER/REPO/issues/comments/ID -F body=@file`, and say in the report that it was edited.
 5. **Credit requests.**

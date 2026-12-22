@@ -20,7 +20,7 @@ guessing, no answers from memory of how a Hackintosh usually works.
 - Scripts (next to this file): `scripts/kb_sync.py`, `scripts/kb_search.py`. Use `python3` on macOS, `python` on Windows.
 
 **The code in `repos/` is NullMoth's, unaudited.** Read and grep it only. Never build, run, install or execute anything
-from it, never open it in an IDE that runs tasks (same rule as `tooling/quarantine/` in project-legion).
+from it, never open it in an IDE that runs tasks (same rule as `tooling/quarantine/` in the private project repo).
 
 ## Modes
 
@@ -73,7 +73,7 @@ from it, never open it in an IDE that runs tasks (same rule as `tooling/quaranti
    - Their language: answer in English unless they wrote in another language and clearly do not read English; then a
      short reply in theirs is fine.
    - Humanize: no em dashes, no AI tells. Lint the draft with `scripts/upstream/lint_public.py <file>` in the
-     project-legion root (`$LEGION_ROOT`, else `~/Hackintosh` or `C:/Users/Hackintosh`), or
+     private project repo root (`$LEGION_ROOT`), or
      `~/.claude/skills/humanize/scripts/slop_lint.py` where that exists: 0 hard hits. Bash speaks for himself; write
      nothing that claims or disclaims how the reply was written.
 7. **Hand it over.** Write the draft to `<scratchpad>/nm-reply.md` and show it in one fenced block ready to paste.

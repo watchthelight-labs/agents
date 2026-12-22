@@ -88,7 +88,7 @@ Windows C: is mounted read-only at `/Volumes/Untitled`. Copy the file out first,
 
 ## Windows session (installed 2026-10-24)
 
-**Moved 2026-10-24:** the Windows toolkit now lives in its own workspace, `C:\Users\REA`. It is not Legion: it has its own `CLAUDE.md` and watchthelight project `rea`, and each target gets a folder made with `_toolkit\bin\new-target.ps1`. Tools are in `C:\Users\REA\_toolkit\opt`, wrappers in `_toolkit\bin`, audit copies in `_toolkit\audits`, the inventory in `_toolkit\README.md`. `~/.local/bin/rea(.cmd)` only forward there. Where this section says `~/.local/opt`, read `C:\Users\REA\_toolkit\opt`. For Legion work on Windows, copy the target into the REA workspace (or a Legion evidence folder) first.
+**Moved 2026-10-24:** the Windows toolkit now lives in its own workspace folder (called `<workspace>` below). It is not Legion: it has its own `CLAUDE.md` and watchthelight project `rea`, and each target gets a folder made with `_toolkit\bin\new-target.ps1`. Tools are in `<workspace>\_toolkit\opt`, wrappers in `_toolkit\bin`, audit copies in `_toolkit\audits`, the inventory in `_toolkit\README.md`. `~/.local/bin/rea(.cmd)` only forward there. Where this section says `~/.local/opt`, read `<workspace>\_toolkit\opt`. For Legion work on Windows, copy the target into the REA workspace (or a Legion evidence folder) first.
 
 Installed on the Legion's Windows side (Bash approved the full install, addon included, on 2026-10-24). Take REA only from `npm rea-agents`, `morluto/rea` or rea.tools: Windows is where the fake REA zips turn up.
 
@@ -96,7 +96,7 @@ Installed on the Legion's Windows side (Bash approved the full install, addon in
 - rea-agents 6.7.0 in `~/.local/opt/rea-agents-6.7.0` (tarball sha256 as pinned above; `npm install --ignore-scripts --omit=optional --no-audit --no-fund <tgz>`). The addon `native/windows/build/rea-windows-x64.node` matched the audit (881,284 bytes, sha256 `28e0a01f74b30232db559bf98f574be82e5c71ad36a86e4c38fe7fb448029856`).
 - Ghidra 12.1.4 at `~/.local/opt/ghidra_12.1.4_PUBLIC` (zip sha256 as pinned below). The Windows zip ships `decompile.exe`, so nothing is built. JDK: the installed Zulu 21 (`C:\Program Files\Zulu\zulu-21`). Ghidra 11.3.1 in `C:\tools` stays for the `decompile` skill.
 - Wrappers: `~/.local/bin/rea.cmd` (PowerShell, cmd, the MCP) and `~/.local/bin/rea` (Git Bash). Both set `GHIDRA_INSTALL_DIR`, `JAVA_HOME` and `REA_ANALYSIS_PROVIDER=ghidra`, and refuse `setup`, `update` and `uninstall`.
-- MCP: `claude mcp add --scope user rea -e REA_MCP_INPUT_SCHEMA_PROFILE=compact -- 'C:\Users\REA\_toolkit\bin\rea.cmd' mcp`.
+- MCP: `claude mcp add --scope user rea -e REA_MCP_INPUT_SCHEMA_PROFILE=compact -- '<workspace>\_toolkit\bin\rea.cmd' mcp`.
 - Checked: `rea doctor --json` reports node, ghidra, the native decompiler, Java and Windows native authority healthy. Hopper, Kuna and the `rea setup` registrations show as missing, which is expected (IDA, JADX and ILSpy were added later the same day, see below). `rea analyze <copy of beep.sys> --provider ghidra --json` returned 46 procedures in about 40 s cold.
 
 Work on copies of `.sys`/`.dll` files outside `C:\Windows`; driver-store files are signed and in use, so copy, never edit. PowerShell is already Administrator here; add no elevation steps.
