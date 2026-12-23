@@ -11,6 +11,7 @@ project repo and its local folder, and SSH private keys. Lines can opt out with 
 is a deliberate fake (test fixtures). Files are read as UTF-8, UTF-16 (with a byte order mark) or Latin-1;
 a binary file is named on stderr as skipped.
 """
+import hashlib
 import ipaddress
 import re
 import subprocess
@@ -39,10 +40,13 @@ PATTERNS = [
     (re.compile(r"(?i)ntfy\.sh/[A-Za-z0-9_-]{6,}"), "ntfy topic"),
     # no account or workspace folder is exempt: skills name the private project repo through $LEGION_ROOT
     (re.compile(r"(?i)(?:[A-Za-z]:\\\\?Users\\\\?|/Users/|/home/)(?!you\b|USER\b|agent\b|me\b|example\b|runner\b|Shared\b|Public\b|ubuntu\b|<)[A-Za-z][\w.-]+"), "home path with a user name"),
-    (re.compile(r"(?i)\bproject-legion\b"), "name of the private project repo"),
     (re.compile(r"(?i)(?:~|\$HOME|%USERPROFILE%)[/\\]Hackintosh\b"), "local folder of the private project repo"),
     (re.compile(r"\b\d{17,20}\b"), "long numeric id (Discord/snowflake?)"),
 ]
+# names that must not stand here, as SHA-256 of the lower-case name, so that this public file does not tell them.
+# Each is made of two words joined by a dash.
+NAMES = {"5a543fe580e752db73e49f3633ec7bd2c8096cd556f9d37163d7c27594f8a8af": "name of the private project repo"}
+JOINED = re.compile(r"\w+(?:-\w+)+")
 IPV4 = re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(?![\d.])")
 EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 
@@ -60,6 +64,16 @@ def files(paths):
         p = ROOT / n
         if p.is_file() and not (set(Path(n).parts) & SKIP_DIRS):
             yield p
+
+
+def named(line: str):
+    """what each private name in the line is; my-first-second-old is looked at as my-first, first-second, second-old"""
+    for m in JOINED.finditer(line):
+        words = m.group(0).lower().split("-")
+        for a, b in zip(words, words[1:]):
+            what = NAMES.get(hashlib.sha256(f"{a}-{b}".encode()).hexdigest())
+            if what:
+                yield what
 
 
 def ip_bad(s: str) -> bool:
@@ -118,6 +132,7 @@ def main():
             for rx, what in PATTERNS:
                 if rx.search(line):
                     hits.append(f"{rel}:{n}: {what}")
+            hits += [f"{rel}:{n}: {what}" for what in named(line)]
             for m in IPV4.finditer(line):
                 if ip_bad(m.group(1)) and not re.search(r"(?i)version|\bv\d|\bv$", line[max(0, m.start() - 12):m.start()]):
                     hits.append(f"{rel}:{n}: IP address")

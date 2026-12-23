@@ -41,6 +41,14 @@ class Scan(unittest.TestCase):
                     "see /ho" + "me/me2/" + hk):
             self.assertEqual(scan((bad + "\n").encode())[0], 1, bad)
 
+    def test_private_repo_name_is_found_in_every_form_and_not_told_by_the_scanner(self):
+        name = "project" + "-legion"
+        for bad in (name, name.upper(), f"https://example.org/some-org/{name}.git", f"copy of my-{name}-old", f"'{name}'"):
+            self.assertEqual(scan((bad + "\n").encode())[0], 1, bad)
+        for good in (name + "naire", "sub" + name, name.replace("-", " "), name.replace("-", "_")):
+            self.assertEqual(scan((good + "\n").encode())[0], 0, good)
+        self.assertNotIn(name, (ROOT / "tools" / "scan.py").read_text(encoding="utf-8").lower())
+
     def test_neutral_words_and_variables_pass(self):
         for good in ("the private project repo in $LEGION_ROOT", "Hackintosh drivers and legion-hackintosh notes",
                      "C:/Users/<workspace>/tools and ~/src/agents", "path $LEGION_ROOT/evidence/native"):
