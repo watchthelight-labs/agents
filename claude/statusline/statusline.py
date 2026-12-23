@@ -890,8 +890,8 @@ def api_spend(data):
 
 
 def autocompact_threshold(size):
-    """Tokens at which Claude Code (2.1.280) auto-compacts: min(80% of the
-    window, window-13K), lowered by CLAUDE_AUTOCOMPACT_PCT_OVERRIDE if set.
+    """Tokens at which Claude Code (2.1.280) auto-compacts: the window minus
+    about 33K (measured 2026-12: 312.5K -> 285K, 600K -> 570K), lowered by CLAUDE_AUTOCOMPACT_PCT_OVERRIDE if set.
     CLAUDE_CODE_AUTO_COMPACT_WINDOW caps the window the threshold is taken from."""
     if size <= 0:
         return 0
@@ -900,7 +900,7 @@ def autocompact_threshold(size):
     except ValueError:
         cap = 0
     win = min(size, cap) if cap > 0 else size
-    thr = min(win - round(win * 0.2), win - 13000)
+    thr = win - 33000
     try:
         pct = float(os.environ.get("CLAUDE_AUTOCOMPACT_PCT_OVERRIDE") or 0)
     except ValueError:
