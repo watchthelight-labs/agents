@@ -10,7 +10,9 @@ user_invocable: true
 arg_description: "note <id|query> | source <uri|query> [--keep-history] | cred <id|service> [--project P]"
 ---
 
-Tools are `mcp__watchthelight__*` (load via ToolSearch if deferred).
+The server has one tool, `mcp__watchthelight__code` (load via ToolSearch if deferred). It runs JavaScript, and every
+function named below is `await wtl.<name>({named: arguments})` inside it. Chain steps in one script and return only
+what is needed. `await wtl.help("<name>")` shows a function in full.
 
 For notes, prefer the soft path: `archive_note(note_id, reason)` retires it from boot and search but keeps it
 restorable (`restore_note`, or `revert_change` on the archive's change id). Use it unless Bash says delete/erase/purge.
@@ -25,6 +27,9 @@ Show Bash a short table: URI or service, kind or project, title or fields, date.
 **Get an explicit yes for the specific items** before deleting, unless Bash already named the exact id or URI and said delete.
 
 ## 2. Delete
+Hard deletes (`delete_note`, `forget_source`, `delete_credential`) take two runs. The first deletes nothing and gives a code
+for that exact call. After Bash's yes, run the same script again with `confirm: ["<code>"]` next to `code` in the tool call.
+Codes last 10 minutes and work once. Never pass a code without his yes.
 - note (soft, default): `archive_note(note_id, reason)`.
 - note (hard): `delete_note(note_id, reason)` erases the note and all its revisions; the change log keeps a `delete` row.
 - source: `forget_source(source, purge_history=true)`. `--keep-history` sets `purge_history=false`.
