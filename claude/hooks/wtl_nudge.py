@@ -13,7 +13,17 @@ import cchooks as H  # noqa: E402
 
 THRESHOLD = 8
 WTL_DIR = os.path.join(H.STATE_DIR, "wtl")
-SAVE_TOOL = re.compile(r"^mcp__.*__remember$")
+SAVE_TOOL = re.compile(r"^mcp__.*watchthelight.*__remember$")
+CODE_TOOL = re.compile(r"^mcp__.*watchthelight.*__code$")
+SAVE_CALL = re.compile(r"\bwtl\s*\.\s*remember\s*\(")
+
+
+def is_save(block):
+    """A watchthelight save: the remember tool, or wtl.remember(...) inside the code tool."""
+    name = str(block.get("name") or "")
+    if SAVE_TOOL.match(name):
+        return True
+    return bool(CODE_TOOL.match(name) and SAVE_CALL.search(str((block.get("input") or {}).get("code") or "")))
 
 
 def scan(path, state):
@@ -37,7 +47,7 @@ def scan(path, state):
                     state["since_save"] += 1
                 elif rec.get("type") == "assistant":
                     for b in (rec.get("message") or {}).get("content") or []:
-                        if isinstance(b, dict) and b.get("type") == "tool_use" and SAVE_TOOL.match(str(b.get("name") or "")):
+                        if isinstance(b, dict) and b.get("type") == "tool_use" and is_save(b):
                             state["since_save"], state["nudged_at"] = 0, 0
     except OSError:
         pass
