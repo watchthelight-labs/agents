@@ -14,7 +14,14 @@ URL = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/(?:issues|pull|discussion
 
 def main():
     data = json.load(sys.stdin)
-    command = str((data.get("tool_input") or {}).get("command") or "")
+    inp = data.get("tool_input") or {}
+    command = str(inp.get("command") or "")
+    if not command and str(data.get("tool_name") or "").startswith("mcp__fastsh__"):
+        # fastsh run / run_batch / session: cmd, input, cmds[], jobs[].cmd
+        jobs = inp.get("jobs") if isinstance(inp.get("jobs"), list) else []
+        cmds = inp.get("cmds") if isinstance(inp.get("cmds"), list) else []
+        parts = [inp.get("cmd"), inp.get("input")] + cmds + [j.get("cmd") for j in jobs if isinstance(j, dict)]
+        command = " ;\n".join(p for p in parts if isinstance(p, str))
     if not POST.search(command):
         return
     resp = data.get("tool_response")

@@ -27,7 +27,7 @@ def log_error(what, err, d=None):
 
 try:
     import cchooks as H  # noqa: E402
-except Exception as e:  # for example ~/.claude/statusline.py is missing
+except Exception as e:  # for example a half-written cchooks.py
     H = None
     IMPORT_ERROR = e
 
@@ -70,12 +70,17 @@ def main():
         if os.path.exists(RULES):
             log_error("rules-file", ValueError("guardrails.json is not a JSON object"), d)
         cfg = {}
+    # fastsh calls count as shell calls: a rule written for Bash or PowerShell
+    # applies to them too, and the cwd they name is checked next to the session's.
+    fast = H.is_fastsh(tool)
+    where = "\n".join([cwd] + H.fastsh_cwds(inp)) if fast else cwd
     for rule in cfg.get("rules") or []:
         try:
             if not rule.get("enabled", True):
                 continue
             tools = rule.get("tools") or "*"
-            if tools != "*" and tool not in tools:
+            if tools != "*" and tool not in tools and not (
+                    fast and any(t in H.SHELL_TOOLS for t in tools)):
                 continue
             hits = list(re.finditer(rule.get("pattern") or "(?!)", subj, re.I | re.S))
             if not hits:
@@ -84,7 +89,7 @@ def main():
             if unl and all(re.search(unl, segment_at(subj, h.start()), re.I | re.S) for h in hits):
                 continue
             cw = rule.get("cwd")
-            if cw and not re.search(cw, cwd, re.I):
+            if cw and not re.search(cw, where, re.I):
                 continue
         except Exception as e:  # a broken rule must not switch off the others
             log_error(str(rule.get("name", "rule")) if isinstance(rule, dict) else "rule", e, d)

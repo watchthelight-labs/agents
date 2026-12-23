@@ -6,6 +6,7 @@
   "files": {
    "hooks/audit.py": "claude/hooks/audit.py",
    "hooks/caveman-activate.js": "claude/hooks/caveman-activate.js",
+   "hooks/caveman-core.js": "claude/hooks/caveman-core.js",
    "hooks/caveman-mode-tracker.js": "claude/hooks/caveman-mode-tracker.js",
    "hooks/cchooks.py": "claude/hooks/cchooks.py",
    "hooks/cmdlog.py": "claude/hooks/cmdlog.py",
@@ -38,11 +39,10 @@
    "skills/memory-cred": "claude/skills/memory-cred",
    "skills/memory-remove": "claude/skills/memory-remove",
    "skills/whatif": "claude/skills/whatif",
-   "commands/decompile": "claude/skills/decompile"
+   "skills/humanize": "claude/skills/humanize",
+   "skills/decompile": "claude/skills/decompile"
   },
-  "synced_skills": {
-   "humanize": "claude/skills/humanize"
-  }
+  "synced_skills": {}
  },
  "project_skills": {
   "root": "$LEGION_ROOT",

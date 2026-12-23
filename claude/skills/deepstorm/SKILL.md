@@ -78,8 +78,9 @@ Default depth: `standard`.
 4. **Use multi-select where the user may hold multiple intents at once.**
    Example: goals, fears, audiences, constraints, desired feelings, failure modes.
 
-5. **Always include an "other / custom" escape hatch when a choice set may be incomplete.**
-   Never trap the user in a false taxonomy.
+5. **Leave the "other" choice to the tool.**
+   AskUserQuestion adds a free-text Other itself, so spend all 4 slots on real options.
+   Treat a free-text answer as a sign that the choice set was incomplete.
 
 6. **Force exclusions, not just preferences.**
    Ask what the user does NOT want, what would ruin it, what would be cringe,
@@ -250,7 +251,7 @@ Use when:
 - Maximum 4 options per question
 - Each option must be genuinely distinct
 - Each option should be short, sharp, and contrastive
-- Include `Other / custom` when appropriate
+- Do not add an `Other` option: the tool supplies one
 - If you have 5+ possibilities, split them into:
   1. a coarse classification round
   2. a refinement round

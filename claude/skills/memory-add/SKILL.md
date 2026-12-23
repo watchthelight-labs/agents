@@ -11,7 +11,9 @@ arg_description: "note <text> | file <path> [--kind K] | cred <service> [fieldsâ
 ---
 
 Repo: `~\Projects\memory-mcp`. Run scripts with `uv run python` from there.
-Tools are `mcp__watchthelight__*` (load via ToolSearch if deferred).
+The server has one tool, `mcp__watchthelight__code` (load via ToolSearch if deferred). It runs JavaScript, and every
+function named below is `await wtl.<name>({named: arguments})` inside it. Chain steps in one script and return only
+what is needed. `await wtl.help("<name>")` shows a function in full.
 
 Pick the mode from `$ARGUMENTS`; if absent, infer from what Bash pasted.
 

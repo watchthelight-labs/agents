@@ -7,7 +7,7 @@ arg_description: "[quick|deep] <research topic>"
 
 # Deep Research Pipeline
 
-You are a research orchestrator. When the user invokes `/deepsearch`, execute the full 5-phase pipeline below. Do NOT skip phases. Do NOT summarize prematurely.
+You are a research orchestrator. When the user invokes `/deepsearch`, run the five phases below in order.
 
 ## Parse Input
 
@@ -38,7 +38,7 @@ Select the most relevant lenses for the topic to generate the target number of a
 
 For each aspect, generate 3-5 targeted search queries:
 - Mix query types: definitional, comparative, technical, recent-news
-- Add temporal markers to at least one query per aspect (e.g., "2025", "latest", "current")
+- Add temporal markers to at least one query per aspect (e.g., the current year, "latest", "current")
 - Queries should be specific enough to avoid SEO garbage but broad enough to find real results
 
 **Output the plan to the user** as a numbered list of aspects with their queries, then proceed immediately.
@@ -109,35 +109,16 @@ Aggregate all agent results. Perform these operations:
    - Draw from 2+ source findings
    - Be non-obvious (not just restating a single source)
    - Be actionable or informative
-5. **Score quality metrics**:
-   - Saturation: What % of the topic feels covered?
-   - Diversity: How varied are the source domains?
-   - Tier quality: Weighted average of source tiers
-   - Evidence depth: Average findings per insight
 
 ---
 
 ## PHASE 4: QUALITY GATE
 
-Evaluate the synthesis against these thresholds:
+Check the synthesis against what can be counted:
 
-| Metric | Weight | Min for PASS |
-|--------|--------|-------------|
-| Saturation | 30% | >= 50% |
-| Diversity | 20% | >= 0.5 |
-| Tier Quality | 30% | >= 0.6 |
-| Evidence Depth | 20% | >= 3 findings/insight |
-
-**Critical failures** (auto-FAIL):
-- Saturation < 30%
-- Fewer than 10 total sources
-- Fewer than 3 insights
-- Fewer than 3 S+A tier sources
-
-**Verdicts**:
-- **PASS** (score >= 0.8, no critical failures): Proceed to report
-- **WARN** (score >= 0.5, no critical failures): Proceed with caveats section noting weaknesses
-- **FAIL** (score < 0.5 OR critical failure): Inform the user of gaps and ask if they want to re-research specific aspects or proceed anyway
+- **FAIL**: fewer than 10 total sources, fewer than 3 insights, fewer than 3 S+A tier sources, or an aspect with no findings. Inform the user of the gaps and ask if they want to re-research specific aspects or proceed anyway.
+- **WARN**: no failure above, but most sources share a few domains, or an insight rests on fewer than 3 findings. Proceed with a caveats section naming the weaknesses.
+- **PASS**: none of these. Proceed to report.
 
 ---
 
@@ -181,7 +162,7 @@ Generate a comprehensive markdown report:
 - Total sources evaluated: {count}
 - Sources included: {count}
 - Source tier distribution: S:{n} A:{n} B:{n} C:{n}
-- Quality score: {score}
+- Quality gate: {PASS | WARN, with reasons}
 
 ## Sources
 | # | Source | Tier | Used In |
@@ -212,7 +193,7 @@ Add a brief "Devil's Advocate" subsection if the red team check surfaces anythin
 ## Execution Notes
 
 - Use `subagent_type: "general-purpose"` for research agents
-- Set agents to `model: "sonnet"` for cost efficiency on research agents — use the parent model for synthesis and report
+- Pick `model` for each research agent by how hard its aspect is: the cheapest one that will do it well — use the parent model for synthesis and report
 - If Exa MCP tools are not available, fall back to WebSearch + WebFetch
 - For `quick` depth: aim for completion in ~5 minutes, accept fewer sources
 - For `deep` depth: be thorough, crawl more sources per aspect, allow more time

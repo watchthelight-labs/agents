@@ -14,10 +14,60 @@ CMDLOG = os.path.join(CLAUDE_DIR, "cmdlog.jsonl")
 LEDGER = os.path.join(CLAUDE_DIR, "ledger.jsonl")
 
 sys.path.insert(0, CLAUDE_DIR)
-import statusline as sl  # noqa: E402  (also switches stdout to utf-8 on Windows)
+
+# statusline used to be imported here for every hook. Its own imports
+# (urllib.request above all) cost about 45 ms, and guardrails.py and audit.py,
+# which run on every tool call, never touch it. H.sl now loads it on first use.
+# The utf-8 switch it did as a side effect is kept here.
+if sys.platform == "win32":
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
+
+def __getattr__(name):
+    if name == "sl":
+        import statusline
+        globals()["sl"] = statusline
+        return statusline
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 FILE_TOOLS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
 SHELL_TOOLS = ("Bash", "PowerShell")
+# fastsh (MCP server "fastsh": run, run_batch, session) is a second shell, so the
+# guardrail rules and the audit log treat its commands like Bash/PowerShell ones.
+FASTSH_PREFIX = "mcp__fastsh__"
+
+
+def is_fastsh(tool):
+    return str(tool or "").startswith(FASTSH_PREFIX)
+
+
+def _fastsh_jobs(inp):
+    jobs = inp.get("jobs") if isinstance(inp, dict) else None
+    return [j for j in jobs if isinstance(j, dict)] if isinstance(jobs, list) else []
+
+
+def fastsh_commands(inp):
+    """Every command string in one fastsh call (cmd, input, cmds[], jobs[].cmd)."""
+    if not isinstance(inp, dict):
+        return []
+    cmds = inp.get("cmds")
+    out = [inp.get("cmd"), inp.get("input")]
+    out += cmds if isinstance(cmds, list) else []
+    out += [j.get("cmd") for j in _fastsh_jobs(inp)]
+    return [c for c in out if isinstance(c, str) and c]
+
+
+def fastsh_cwds(inp):
+    """The working directories named in one fastsh call (top level and per job)."""
+    if not isinstance(inp, dict):
+        return []
+    out = [inp.get("cwd")] + [j.get("cwd") for j in _fastsh_jobs(inp)]
+    return [c for c in out if isinstance(c, str) and c]
 
 
 def read_input():
@@ -36,6 +86,11 @@ def subject_of(tool, inp):
         return str(inp or "")
     if tool in SHELL_TOOLS:
         return str(inp.get("command") or "")
+    if is_fastsh(tool):
+        cmds = fastsh_commands(inp)
+        if cmds:
+            # " ;" between batch entries so a rule's [^|;&]* cannot span two commands
+            return " ;\n".join(cmds)
     if tool in FILE_TOOLS or tool == "Read":
         return str(inp.get("file_path") or inp.get("notebook_path") or "")
     try:

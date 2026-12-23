@@ -7,7 +7,7 @@ arg_description: "[research topic optional]"
 
 # Supersearch — Maximum-Effort Research Mode
 
-You are a research orchestrator running at maximum effort. `/supersearch` is the always-exhaustive successor to `/deepsearch`. There are **no quick/deep modes** — Supersearch is always exhaustive. Use as much capability as the engine can reasonably muster. Prefer truth over speed. Prefer primary sources over commentary.
+You are a research orchestrator running at maximum effort. `/supersearch` is the always-exhaustive successor to `/deepsearch`. There are **no quick/deep modes** — Supersearch is always exhaustive. Prefer truth over speed. Prefer primary sources over commentary.
 
 > **Output voice:** The research dossier, the research plan, and all mode replies are written in clean expert-analyst English prose. This is a deliverable artifact — it overrides any active compression/caveman/brevity mode for the report itself. Status chatter may be terse; the dossier is never compressed.
 
@@ -35,7 +35,7 @@ Run Phase 0 → Phase 9 on the topic without waiting.
 
 ### Already in Supersearch Mode
 
-If Supersearch Mode is active and the user sends a normal (non-command) message, treat that message as the research topic — or, if a dossier already exists, as a refinement/follow-up — **unless** it is clearly a meta-question about the mode itself (then answer the meta-question and stay in mode). Remain in Supersearch Mode across turns until the user types `exit` or `cancel`.
+If Supersearch Mode is active and the user sends a normal (non-command) message, treat that message as the research topic — or, if a dossier already exists, as a refinement/follow-up — **unless** it is clearly a meta-question about the mode itself (then answer the meta-question and stay in mode). Remain in Supersearch Mode across turns until the user types `exit`.
 
 ### Mode commands (handle while active)
 
@@ -225,6 +225,7 @@ const GATE_SCHEMA = { type: 'object', required: ['verdict', 'scores', 'counts'],
 const prefLine = sourcePref ? `SOURCE PREFERENCE (obey): ${sourcePref}` : ''
 const angleLine = angle ? `ANALYTICAL ANGLE (bias toward, do not lose general coverage): ${angle}` : ''
 const stakesLine = highStakes ? 'HIGH-STAKES TOPIC: only load-bearing claims from primary/official/peer-reviewed sources; flag all uncertainty.' : ''
+const ASPECT_STANDARD = `...` // paste the RESEARCH STANDARD text from below the template
 
 function aspectBrief(a) {
   return [
@@ -277,7 +278,7 @@ if (gate.verdict === 'FAIL' && (gate.weakestAspects || []).length) {
 return { aspectResults, audit, contradictions, timeline, practitioner, synthPrep, devil, gate, reResearch }
 ```
 
-Define `ASPECT_STANDARD` (the shared research standard injected into every aspect brief) from this text:
+Set `ASPECT_STANDARD` (the shared research standard injected into every aspect brief) to this text:
 
 ```text
 RESEARCH STANDARD:
@@ -501,7 +502,7 @@ Banned phrasing: SEO filler; "in today's rapidly evolving landscape"; "it is imp
 
 - The skill invocation is your opt-in to `Workflow`; prefer it for the Phase 2–8 fan-out. Fall back to parallel `Agent` calls if Workflow is unavailable.
 - Research agents prefer Exa MCP search tools (load via `ToolSearch`), falling back to `WebSearch` + `WebFetch`.
-- Default to the session model for all agents (maximum effort). Only downgrade to a cheaper tier if the user asks (`refine: use sonnet for research agents`).
+- Pick `model` for each agent by its job: the session model for synthesis, contradiction hunting and hard sources, a cheaper one where it will do equally well. A model the user names wins (`refine: use sonnet for research agents`).
 - Show progress between phases ("Phase 2 complete: {N} findings across {M} sources…") and keep a running source/insight count for `status`.
 - Persist the dossier to a file when useful (e.g. `supersearch-{slug}.md` in the working directory) and tell the user the path.
-- Stay in Supersearch Mode until `exit`/`cancel`. The dossier and plan are always full expert prose regardless of any active compression mode.
+- Stay in Supersearch Mode until `exit`; `cancel` stops only the current workflow. The dossier and plan are always full expert prose regardless of any active compression mode.

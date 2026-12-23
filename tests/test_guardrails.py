@@ -58,20 +58,43 @@ class FailureIsLogged(unittest.TestCase):
         out, rows = run_hook("guardrails.py", bash("ls -la"), None)
         self.assertEqual((out, rows), ("", []))
 
-    def test_missing_statusline_is_logged(self):
+    def run_in_copy(self, change):
+        """The hook in a copy of the hooks folder that has no statusline.py; change(folder) breaks something first."""
         import os, shutil, subprocess, sys, tempfile
         home = tempfile.mkdtemp(prefix="agents-test-")
         try:
             dot = os.path.join(home, ".claude")
             shutil.copytree(os.path.join(str(_env.CLAUDE), "hooks"), os.path.join(dot, "hooks"))
+            shutil.copy(os.path.join(str(_env.CLAUDE), "guardrails.json"), dot)
+            change(os.path.join(dot, "hooks"))
             env = dict(os.environ, HOME=home, USERPROFILE=home)
-            r = subprocess.run([sys.executable, os.path.join(dot, "hooks", "guardrails.py")], input="{}",
-                               capture_output=True, text=True, env=env, timeout=30)
-            self.assertEqual((r.returncode, r.stdout), (0, ""))
-            rows = [json.loads(l) for l in open(os.path.join(dot, "cmdlog.jsonl"), encoding="utf-8")]
-            self.assertEqual([x["event"] for x in rows], ["guardrail-error"])
+            r = subprocess.run([sys.executable, os.path.join(dot, "hooks", "guardrails.py")],
+                               input=json.dumps(bash("rm -rf C:/important")), capture_output=True, text=True, env=env, timeout=30)
+            log = os.path.join(dot, "cmdlog.jsonl")
+            rows = []
+            if os.path.exists(log):
+                with open(log, encoding="utf-8") as f:
+                    rows = [json.loads(line) for line in f]
+            return r.returncode, r.stdout, [x["event"] for x in rows]
         finally:
             shutil.rmtree(home, True)
+
+    def test_a_helper_that_cannot_be_imported_is_logged(self):
+        def cut(hooks):
+            with open(hooks + "/cchooks.py", "w", encoding="utf-8") as f:
+                f.write("import no_such_module_here\n")
+        self.assertEqual(self.run_in_copy(cut), (0, "", ["guardrail-error"]))
+
+    def test_the_rules_work_without_statusline(self):
+        code, out, events = self.run_in_copy(lambda hooks: None)
+        self.assertEqual((code, events), (0, ["guardrail"]))
+        self.assertIn("guardrail:recursive-delete", out)
+
+    def test_a_rule_for_bash_also_covers_fastsh(self):
+        call = {"tool_name": "mcp__fastsh__run_batch", "tool_input": {"cmds": ["ls", "rm -rf C:/important"]}, "cwd": "C:/work"}
+        self.assertIn("guardrail:recursive-delete", run_hook("guardrails.py", call, None)[0])
+        call["tool_input"] = {"cmds": ["ls", "rm -rf /tmp/build"]}
+        self.assertEqual(run_hook("guardrails.py", call, None)[0], "")
 
 
 SCRATCH = "C:/Users/x/AppData/Local/Temp/claude/s1"
