@@ -184,8 +184,8 @@ Strip AI writing anti-patterns from text. Rewrite robotic prose into natural hum
 - **Category:** Formatting
 - **Description:** Use of unicode arrows, smart/curly quotes, and other special characters that can't be easily typed on a standard keyboard. Real writers typing in a text editor produce straight quotes and -> or =>. Claude in particular loves the unicode arrow.
 - **Banned examples:**
-  - "Input -> Processing -> Output" written as "Input -> Processing -> Output"
-  - "This leads to better outcomes -> which means higher engagement"
+  - "Input → Processing → Output" (plain text: "Input -> Processing -> Output")
+  - "This leads to better outcomes → which means higher engagement"
   - Using curly/smart quotes instead of straight "quotes"
 
 ### 18. VAGUE ATTRIBUTIONS
