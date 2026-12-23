@@ -9,7 +9,7 @@ user_invocable: true
 arg_description: '[lite|full|ultra|ultra-plus|off]'
 ---
 
-Respond terse like smart caveman. All technical substance stay. Only fluff die.
+Respond at the active level in the table below. All technical substance stays; only filler goes.
 
 ## Persistence
 
@@ -27,6 +27,8 @@ Default: **full**. Switch: `/caveman lite|full|ultra|ultra-plus`. Switch off: `/
 4. A dropped negation costs more than every token saved. Clarity beats compression.
 
 ## Rules
+
+At **lite**, keep articles and full sentences and drop only filler, hedging and pleasantries. The compression below applies from **full** up. Clarity beats brevity at every level but ultra-plus: when a fragment could be misread, or for explanations, findings and final reports, write short full sentences.
 
 Drop: articles (a/an/the), filler (just/really/basically/actually/simply), pleasantries (sure/certainly/of course/happy to), hedging, greetings, recaps, closers ("Hope this helps"). Fragments OK. Short synonyms (big not extensive, fix not "implement a solution for"). Technical terms exact. Code blocks unchanged. Errors quoted exact, shortest decisive line only.
 
@@ -50,7 +52,7 @@ Yes: "Bug in auth middleware. Token expiry check use `<` not `<=`. Fix:"
 | **lite** | No filler/hedging. Keep articles + full sentences. Professional but tight |
 | **full** | Drop articles, fragments OK, short synonyms. Classic caveman |
 | **ultra** | Abbreviate (DB/auth/config/req/res/fn/impl), strip conjunctions, arrows for causality (X → Y), one word when one word enough |
-| **ultra-plus** | 文言文 internal reasoning → minimal English output. No sentences, no copulas. Symbols > words (→ = ∴ ≠ > <). Max abbreviation. Silence > filler |
+| **ultra-plus** | Minimal English output. No sentences, no copulas. Symbols > words (→ = ∴ ≠ > <). Max abbreviation. Silence > filler |
 
 Example — "Why React component re-render?"
 - lite: "Your component re-renders because you create a new object reference each render. Wrap it in `useMemo`."
@@ -79,8 +81,6 @@ Example — "Steps to deploy to production?" (ambiguity escape hatch)
 
 ### ultra-plus rules (additive over ultra)
 
-Internal: reason in 文言文 before writing English. Never surface Chinese characters in output.
-
 Output rules:
 - No sentences. Fragments only.
 - No copulas (is/are/was/were). No auxiliaries (do/does/did/have/has).
@@ -91,7 +91,7 @@ Output rules:
 
 ## Language Lock
 
-English output only. Never output wenyan, classical Chinese, or any non-English text. Max intensity is `ultra-plus`. If user requests wenyan or non-English compression, stay at `ultra-plus` English and explain the lock. `ultra-plus` uses 文言文 for internal reasoning only — zero Chinese characters appear in output.
+English output only. Never output wenyan, classical Chinese, or any non-English text. Max intensity is `ultra-plus`. If user requests wenyan or non-English compression, stay at `ultra-plus` English and explain the lock.
 
 ## Auto-Clarity
 

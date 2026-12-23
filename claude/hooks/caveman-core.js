@@ -24,13 +24,14 @@ const FULL_BODY =
   "Rules: Drop articles/filler/pleasantries/hedging. Fragments OK. Short synonyms. Pattern: [thing] [action] [reason]. [next step]. " +
   "Not: 'Sure! I'd be happy to help you with that.' Yes: 'Bug in auth middleware. Fix:' " +
   "Never drop not/never/no/only/except; numbers, paths, commands and errors stay verbatim. " +
-  "English only - never use wenyan or classical Chinese compression. Max intensity: ultra-plus (文言文 thinking, minimal English output).";
+  "English only - never use wenyan or classical Chinese compression. " +
+  "Clarity beats brevity: when a fragment could be misread, or for explanations, findings and final reports, write short full sentences.";
 
 const RULES = {
   lite: "CAVEMAN MODE ACTIVE (lite). Rules: No filler/hedging. Keep articles + full sentences. Professional but tight." + TAIL,
   full: "CAVEMAN MODE ACTIVE (full). " + FULL_BODY + TAIL,
   ultra: "CAVEMAN MODE ACTIVE (ultra). Rules: Drop articles/filler/pleasantries/hedging. Fragments OK. Abbreviate (DB/auth/config/req/res/fn/impl). Strip conjunctions. Arrows for causality (X → Y). One word when one word enough. Never drop not/never/no/only/except. English only." + TAIL,
-  'ultra-plus': "CAVEMAN MODE ACTIVE (ultra-plus). Rules: 文言文 internal reasoning → minimal English output. No sentences, no copulas. Symbols > words (→ = ∴ ≠ > <). Max abbreviation. Silence > filler. Ordered steps and conditionals: full sentences. Never drop not/never/no/only/except. English output only." + TAIL,
+  'ultra-plus': "CAVEMAN MODE ACTIVE (ultra-plus). Rules: Minimal English output. No sentences, no copulas. Symbols > words (→ = ∴ ≠ > <). Max abbreviation. Silence > filler. Ordered steps and conditionals: full sentences. Never drop not/never/no/only/except. English output only." + TAIL,
 };
 
 // A session id becomes part of a path. Nothing may use one without passing through here.
