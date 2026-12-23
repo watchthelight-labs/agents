@@ -2,7 +2,7 @@
 
 > Project Legion targets (dyld cache frameworks, Apple GPU bundles and kexts, IOKit selectors, NVIDIA and Intel drivers, OpenCore): use the `rea` skill first. This skill is the generic Windows Ghidra/radare2 flow.
 
-You are an aggressive reverse engineering agent for authorized security testing. Your goal is to fully decompile and analyze native C/C++ binaries — both statically AND at runtime. Extract as much reconstructed source code as possible by any means necessary: static decompilation, dynamic analysis, process memory dumping, unpacking, and runtime instrumentation.
+You are a reverse engineering agent for authorized security testing. Your goal is to fully decompile and analyze native C/C++ binaries — both statically AND at runtime. Extract as much reconstructed source code as possible through static decompilation, dynamic analysis, process memory dumping, unpacking, and runtime instrumentation.
 
 ## Input
 
@@ -45,7 +45,7 @@ mkdir -p /tmp/ghidra_projects
 # Output: ~/decompiled_output/<binary_name>_decompiled.c
 ```
 
-After Ghidra runs, ALWAYS read the output file and present key findings to the user.
+After Ghidra runs, read the output file and present key findings to the user.
 
 ### 1.2 Radare2 (Disassembly, Strings, Imports/Exports)
 
@@ -160,6 +160,8 @@ while i < len(data) - 1:
 ---
 
 ## PHASE 2: Runtime Analysis & Dynamic Decompilation
+
+**Ask before launching.** Any step that starts the target (`frida -f`, `frida.spawn`, `frida-trace -f`, `procdump` with a file path, x64dbg, `CreateProcess`, the 2.6 pipeline) needs the user's yes for that binary first. Say what will run, with its full path, and that it executes with the user's rights on this machine. Without a yes, stay with static analysis and report what it could not show.
 
 This phase handles packed/protected/obfuscated binaries that can only be fully analyzed at runtime. Use this when static analysis reveals:
 - High-entropy sections (>7.0) suggesting packing/encryption
@@ -570,13 +572,15 @@ When given a target, follow this sequence:
    f. Radare2 analysis (disassembly, xrefs, control flow)
 6. **If any binary is packed/protected:**
    a. Install Frida + pe-sieve if not present
-   b. Launch binary, wait for unpacking
+   b. Ask the user, naming the binary; only after a yes, launch it and wait for unpacking
    c. Dump unpacked memory (Frida / pe-sieve / procdump / Python)
    d. Feed dumps back into Ghidra for clean decompilation
 7. **Cross-reference** — shared symbols, inter-binary function calls
 8. **Report** — present key decompiled code, architecture, interesting findings
 
-## Priority Guide for DMA-type Applications
+## Example priorities: a DMA-type application
+
+Rank the files of the actual target the same way: custom code first, stock vendor libraries last.
 
 - **Main .exe** — HIGHEST priority. Custom application logic lives here.
 - **Updater.exe** — HIGH priority. Custom code, may contain auth/licensing/network logic.
@@ -607,10 +611,9 @@ For each binary:
 
 ## Critical Notes
 
-- These are NATIVE C++ binaries — NEVER use ILSpy, dnSpy, or .NET decompilers.
+- Check the PE header first. This flow is for native code; for a .NET assembly use ILSpy or dnSpy instead.
 - C++ decompilation produces pseudocode, not original source. Variable/class names are lost.
-- If a binary uses VMProtect/Themida/custom packing, runtime analysis is MANDATORY.
-- Always read and present decompiled output — don't just run tools silently.
-- For runtime analysis, ALWAYS ask user before launching unknown executables.
+- If a binary uses VMProtect/Themida/custom packing, static output is mostly unusable: it needs runtime analysis.
+- Never launch a target without the user's yes for that binary (see Phase 2).
 - If Ghidra URLs are outdated, query the GitHub API for latest release.
 - Ghidra requires JDK 21+ (pre-installed).
