@@ -33,21 +33,26 @@ def main():
     inp = d.get("tool_input") or {}
     cwd = d.get("cwd") or ""
     subj = H.subject_of(tool, inp)
+    # fastsh calls count as shell calls: a rule written for Bash or PowerShell
+    # applies to them too, and the cwd they name is checked next to the session's.
+    fast = H.is_fastsh(tool)
+    where = "\n".join([cwd] + H.fastsh_cwds(inp)) if fast else cwd
     cfg = H.load_json(RULES, {})
     for rule in cfg.get("rules") or []:
         if not rule.get("enabled", True):
             continue
         tools = rule.get("tools") or "*"
-        if tools != "*" and tool not in tools:
+        if tools != "*" and tool not in tools and not (
+                fast and any(t in H.SHELL_TOOLS for t in tools)):
             continue
         try:
             if not re.search(rule.get("pattern") or "(?!)", subj, re.I | re.S):
                 continue
             unl = rule.get("unless")
-            if unl and re.search(unl, subj + "\n" + cwd, re.I | re.S):
+            if unl and re.search(unl, subj + "\n" + where, re.I | re.S):
                 continue
             cw = rule.get("cwd")
-            if cw and not re.search(cw, cwd, re.I):
+            if cw and not re.search(cw, where, re.I):
                 continue
         except re.error:
             continue
