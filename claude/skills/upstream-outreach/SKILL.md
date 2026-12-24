@@ -49,13 +49,13 @@ Speak as Bash, in his voice: short, plain, specific, hand-written feel. Run the 
    - Proof first: open the hit, find the copied files or the binary, compare with our repo (same file names and code, our bundle id, our `<wtl>` header, a release asset whose sha256 matches ours). Check their README, NOTICE, CREDITS, LICENSE and the release notes for any mention of watchthelight or the repo; a mention anywhere counts as credit.
    - Licence: our kext repos are ISC or BSD-2 (keep the copyright and licence notice); NvGfx is PolyForm Noncommercial 1.0.0 like NullMoth (keep the notices, credit NullMoth Systems and us, no commercial use). Read the repo's LICENSE before you say what it asks.
    - Text: one friendly paragraph. What we found (paths or the binary, with links), that the licence asks for the notice, and the exact line they can paste, e.g. "- [WTLWireless](https://github.com/watchthelight-labs/WTLWireless) by watchthelight (ISC): MT7925 Wi-Fi driver". Thank them for using it. No threats, no deadlines.
-   - Where: an issue on their repo titled "Credit for <our project>" (posted directly). A follow-up comes from the poller after 14 days; post one nudge, then set the thread dropped.
+   - Where: an issue on their repo titled `Credit for <our project>` (posted directly). A follow-up comes from the poller after 14 days; post one nudge, then set the thread dropped.
 6. **Record** (echo every receipt).
    - `log_contact` after each post: url (the comment link), who (`github:<login>`), why, stance, one-line summary, project (`legion-hackintosh` or the matching key), tracker_ids when an Issue or research row is involved. New threads get followed automatically; `follow` anything else worth watching (their repo's releases when they ship our kexts).
    - `set_person` for a new person we will meet again (their handle, what machine they run, which of our kexts).
    - `mark_seen` the inbox events this run handled.
    - Tracker: `tracker.py add-research` only for new facts learned while checking (not for the posts themselves).
-   - One note per run, "Outreach <date>: <N> posted, <M> queued" (scope project:legion-hackintosh, type open_loop while drafts wait, else fact), listing each post link and each queued draft number. When Bash approves and drafts go out, revise that note instead of writing a new one.
+   - One note per run, `Outreach <date>: <N> posted, <M> queued` (scope project:legion-hackintosh, type open_loop while drafts wait, else fact), listing each post link and each queued draft number. When Bash approves and drafts go out, revise that note instead of writing a new one.
 7. **Report** to Bash in a few lines: posted (links), queued drafts by number with a one-line reason each (he answers "post 1 3"), dropped candidates with the reason, receipts.
 
 **Rules**
