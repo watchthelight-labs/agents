@@ -6,9 +6,12 @@
 
 Looks for tokens and keys, private addresses (including Tailscale's 100.64.0.0/10), personal e-mail addresses
 (only admin@watchthelight.org and example addresses are allowed), Discord webhook URLs and long numeric ids,
-home-folder paths with a real user name, and SSH private keys. Lines can opt out with "scan:allow" when the value
-is a deliberate fake (test fixtures).
+home-folder paths with a real user name (no account or workspace folder is exempt), the name of the private
+project repo and its local folder, and SSH private keys. Lines can opt out with "scan:allow" when the value
+is a deliberate fake (test fixtures). Files are read as UTF-8, UTF-16 (with a byte order mark) or Latin-1;
+a binary file is named on stderr as skipped.
 """
+import hashlib
 import ipaddress
 import re
 import subprocess
@@ -35,11 +38,15 @@ PATTERNS = [
     (re.compile(r"(?i)\bbearer\s+[A-Za-z0-9._~+/-]{24,}"), "bearer token"),
     (re.compile(r"(?i)\b(?:password|passwd|secret|api[_-]?key|token)\s*[:=]\s*['\"][^'\"\s]{12,}['\"]"), "credential literal"),
     (re.compile(r"(?i)ntfy\.sh/[A-Za-z0-9_-]{6,}"), "ntfy topic"),
-    # "Hackintosh" is the Windows account that holds the project repo, not a person;
-    # "REA" is the reverse engineering workspace folder, not a person either
-    (re.compile(r"(?i)(?:[A-Za-z]:\\\\?Users\\\\?|/Users/|/home/)(?!you\b|USER\b|agent\b|me\b|example\b|runner\b|Shared\b|Public\b|ubuntu\b|Hackintosh\b|REA\b|<)[A-Za-z][\w.-]+"), "home path with a user name"),
+    # no account or workspace folder is exempt: skills name the private project repo through $LEGION_ROOT
+    (re.compile(r"(?i)(?:[A-Za-z]:\\\\?Users\\\\?|/Users/|/home/)(?!you\b|USER\b|agent\b|me\b|example\b|runner\b|Shared\b|Public\b|ubuntu\b|<)[A-Za-z][\w.-]+"), "home path with a user name"),
+    (re.compile(r"(?i)(?:~|\$HOME|%USERPROFILE%)[/\\]Hackintosh\b"), "local folder of the private project repo"),
     (re.compile(r"\b\d{17,20}\b"), "long numeric id (Discord/snowflake?)"),
 ]
+# names that must not stand here, as SHA-256 of the lower-case name, so that this public file does not tell them.
+# Each is made of two words joined by a dash.
+NAMES = {"5a543fe580e752db73e49f3633ec7bd2c8096cd556f9d37163d7c27594f8a8af": "name of the private project repo"}
+JOINED = re.compile(r"\w+(?:-\w+)+")
 IPV4 = re.compile(r"(?<![\d.])(\d{1,3}(?:\.\d{1,3}){3})(?![\d.])")
 EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 
@@ -59,6 +66,16 @@ def files(paths):
             yield p
 
 
+def named(line: str):
+    """what each private name in the line is; my-first-second-old is looked at as my-first, first-second, second-old"""
+    for m in JOINED.finditer(line):
+        words = m.group(0).lower().split("-")
+        for a, b in zip(words, words[1:]):
+            what = NAMES.get(hashlib.sha256(f"{a}-{b}".encode()).hexdigest())
+            if what:
+                yield what
+
+
 def ip_bad(s: str) -> bool:
     try:
         ip = ipaddress.ip_address(s)
@@ -70,6 +87,21 @@ def ip_bad(s: str) -> bool:
     if any(ip in n for n in doc):
         return False
     return True   # private, Tailscale (100.64/10) and public addresses all point at a real machine
+
+
+def decode(raw: bytes):
+    """Text of a file as UTF-8, UTF-16 (with a byte order mark) or Latin-1; None for a binary file."""
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        try:
+            return raw.decode("utf-16")
+        except UnicodeDecodeError:
+            return None
+    if b"\x00" in raw:
+        return None
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return raw.decode("latin-1")
 
 
 def ignored(rel: str, globs) -> bool:
@@ -85,19 +117,24 @@ def main():
     for p in files(sys.argv[1:]):
         if p.suffix.lower() in SKIP_EXT or (ROOT in p.parents and ignored(str(p.relative_to(ROOT)), globs)):
             continue
-        try:
-            text = p.read_text(encoding="utf-8")
-        except (UnicodeDecodeError, OSError):
-            continue
         rel = p.relative_to(ROOT) if ROOT in p.parents else p
+        try:
+            raw = p.read_bytes()
+        except OSError:
+            continue
+        text = decode(raw)
+        if text is None:
+            print(f"{rel}: skipped, binary file (not scanned)", file=sys.stderr)
+            continue
         for n, line in enumerate(text.splitlines(), 1):
             if "scan:allow" in line:
                 continue
             for rx, what in PATTERNS:
                 if rx.search(line):
                     hits.append(f"{rel}:{n}: {what}")
+            hits += [f"{rel}:{n}: {what}" for what in named(line)]
             for m in IPV4.finditer(line):
-                if ip_bad(m.group(1)) and not re.search(r"(?i)version|\bv\d", line[max(0, m.start() - 12):m.start()]):
+                if ip_bad(m.group(1)) and not re.search(r"(?i)version|\bv\d|\bv$", line[max(0, m.start() - 12):m.start()]):
                     hits.append(f"{rel}:{n}: IP address")
             for m in EMAIL.finditer(line):
                 e = m.group(0).lower()

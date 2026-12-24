@@ -5,7 +5,7 @@ Every hook: reads one JSON object on stdin, never raises (a hook bug must
 not block Claude), and reuses statusline.py for transcript math.
 """
 
-import json, os, sys, time
+import json, os, re, sys, time
 
 CLAUDE_DIR = os.path.join(os.path.expanduser("~"), ".claude")
 HOOKS_DIR = os.path.join(CLAUDE_DIR, "hooks")
@@ -99,6 +99,24 @@ def subject_of(tool, inp):
         return str(inp)
 
 
+# Token shapes that must not reach the local logs (the same shapes tools/scan.py looks for).
+SECRET_RES = [re.compile(p) for p in (
+    r"\bgh[pousr]_[A-Za-z0-9]{20,}", r"\bgithub_pat_[A-Za-z0-9_]{20,}", r"\bsk-(?:ant-)?[A-Za-z0-9_-]{20,}",
+    r"\bxox[bpa]-[A-Za-z0-9-]{10,}", r"\bAKIA[0-9A-Z]{16}\b",
+    r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)",
+    r"discord(?:app)?\.com/api/webhooks/\d+/[\w-]+", r"(?i)ntfy\.sh/[A-Za-z0-9_-]{6,}",
+    r"(?i)(\bbearer\s+)[A-Za-z0-9._~+/-]{24,}",
+    r"(?i)(\b(?:password|passwd|secret|token|api[_-]?key)\s*[=:]\s*['\"]?)[^'\"\s]{12,}")]
+
+
+def redact(text):
+    """text with token shapes replaced by [redacted]; used before anything is written to a log."""
+    text = str(text or "")
+    for rx in SECRET_RES:
+        text = rx.sub(lambda m: (m.group(1) if rx.groups else "") + "[redacted]", text)
+    return text
+
+
 def load_json(path, default):
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -109,7 +127,8 @@ def load_json(path, default):
 
 def append_jsonl(path, row):
     try:
-        with open(path, "a", encoding="utf-8") as f:
+        fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)  # new logs: owner only
+        with os.fdopen(fd, "a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     except OSError:
         pass

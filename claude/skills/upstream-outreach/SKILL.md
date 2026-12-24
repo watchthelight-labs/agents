@@ -14,7 +14,7 @@ Speak as Bash, in his voice: short, plain, specific, hand-written feel. Run the 
 - A credit request needs **copied code or shipped binaries** with file-level proof. Using an idea or finding of ours is not enough.
 
 **Where things are**
-- Project root (private project-legion): `$LEGION_ROOT`, else the first that exists of `C:\Users\Hackintosh`, `~/Hackintosh`, `~/src/project-legion`, `~/project-legion`. Tracker `scripts/tracker.py`, watchlist `research/upstream/watchlist.json` (`fingerprints` block), scanner `scripts/upstream/credit_scan.py`, linter `scripts/upstream/lint_public.py`, draft queue `research/upstream/outreach/<YYYY-MM-DD>.md` (private, committed to project-legion).
+- Project root (the private project repo): `$LEGION_ROOT`. If it is not set, ask where the private project repo is and do not guess. Tracker `scripts/tracker.py`, watchlist `research/upstream/watchlist.json` (`fingerprints` block), scanner `scripts/upstream/credit_scan.py`, linter `scripts/upstream/lint_public.py`, draft queue `research/upstream/outreach/<YYYY-MM-DD>.md` (private, committed to the private project repo).
 - Research repo (public): `~/src/research` (scout write-ups and reports).
 - Git pushes from an elevated Windows session: `credential.helper '!gh auth git-credential'`.
 
@@ -37,25 +37,25 @@ Speak as Bash, in his voice: short, plain, specific, hand-written feel. Run the 
    - One message per thread per run. Answer what they asked first.
    - The repo's rules: read CONTRIBUTING if present (nullmoth closes AI-written issues; Bash also told others not to post AI-generated comments, so ours must read hand-written: short sentences, no headings in a two-paragraph reply, no bullet walls, no "Great question").
    - Not where a note says Bash handles it himself, and never a PR or a PR attestation on his behalf.
-   - Public text rules: humanize, no em dashes, no AI trailers, no hype; `python scripts/upstream/lint_public.py <file>` must report 0 hard hits. Never an identity: no serials, MLB, ROM, MAC, Gmail, home paths, private repo links (project-legion is private: link the public labs repo, research repo or a commit instead).
+   - Public text rules: humanize, no em dashes, no AI trailers, no hype; `python scripts/upstream/lint_public.py <file>` must report 0 hard hits. Never an identity: no serials, MLB, ROM, MAC, Gmail, home paths, private repo links (the private project repo is not for public text: link the public labs repo, research repo or a commit instead).
    - Translate if the thread is in another language? No: write in English, short and simple, unless the person wrote to us in English already; a one-line note in their language is fine when they clearly do not read English.
 4. **Post or queue.**
    - Write each message to `<scratch>/posts/<repo>-<n>.md`, lint it.
    - (a) to (e), on any repo whose rules allow it: comments with `gh api repos/OWNER/REPO/issues/N/comments -F body=@file --jq .html_url`, new issues (first contact, credit) with `gh issue create -R OWNER/REPO -t <title> -F file`. If it bears on one of our labs issues, add a one-line cross-link comment there too.
-   - Only what cannot go out (AI-forbidding repo, Discord or email, Bash-handled thread): append to the draft queue `research/upstream/outreach/<date>.md` as a numbered entry (target URL, kind, why, the proof links, the exact text). Commit the queue to project-legion.
+   - Only what cannot go out (AI-forbidding repo, Discord or email, Bash-handled thread): append to the draft queue `research/upstream/outreach/<date>.md` as a numbered entry (target URL, kind, why, the proof links, the exact text). Commit the queue to the private project repo.
    - With `--dry-run`: queue everything, post nothing.
    - To fix our own earlier comment (a wrong number, a broken link): `gh api -X PATCH repos/OWNER/REPO/issues/comments/ID -F body=@file`, and say in the report that it was edited.
 5. **Credit requests.**
    - Proof first: open the hit, find the copied files or the binary, compare with our repo (same file names and code, our bundle id, our `<wtl>` header, a release asset whose sha256 matches ours). Check their README, NOTICE, CREDITS, LICENSE and the release notes for any mention of watchthelight or the repo; a mention anywhere counts as credit.
    - Licence: our kext repos are ISC or BSD-2 (keep the copyright and licence notice); NvGfx is PolyForm Noncommercial 1.0.0 like NullMoth (keep the notices, credit NullMoth Systems and us, no commercial use). Read the repo's LICENSE before you say what it asks.
    - Text: one friendly paragraph. What we found (paths or the binary, with links), that the licence asks for the notice, and the exact line they can paste, e.g. "- [WTLWireless](https://github.com/watchthelight-labs/WTLWireless) by watchthelight (ISC): MT7925 Wi-Fi driver". Thank them for using it. No threats, no deadlines.
-   - Where: an issue on their repo titled "Credit for <our project>" (posted directly). A follow-up comes from the poller after 14 days; post one nudge, then set the thread dropped.
+   - Where: an issue on their repo titled `Credit for <our project>` (posted directly). A follow-up comes from the poller after 14 days; post one nudge, then set the thread dropped.
 6. **Record** (echo every receipt).
    - `log_contact` after each post: url (the comment link), who (`github:<login>`), why, stance, one-line summary, project (`legion-hackintosh` or the matching key), tracker_ids when an Issue or research row is involved. New threads get followed automatically; `follow` anything else worth watching (their repo's releases when they ship our kexts).
    - `set_person` for a new person we will meet again (their handle, what machine they run, which of our kexts).
    - `mark_seen` the inbox events this run handled.
    - Tracker: `tracker.py add-research` only for new facts learned while checking (not for the posts themselves).
-   - One note per run, "Outreach <date>: <N> posted, <M> queued" (scope project:legion-hackintosh, type open_loop while drafts wait, else fact), listing each post link and each queued draft number. When Bash approves and drafts go out, revise that note instead of writing a new one.
+   - One note per run, `Outreach <date>: <N> posted, <M> queued` (scope project:legion-hackintosh, type open_loop while drafts wait, else fact), listing each post link and each queued draft number. When Bash approves and drafts go out, revise that note instead of writing a new one.
 7. **Report** to Bash in a few lines: posted (links), queued drafts by number with a one-line reason each (he answers "post 1 3"), dropped candidates with the reason, receipts.
 
 **Rules**

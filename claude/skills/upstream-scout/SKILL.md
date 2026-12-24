@@ -8,7 +8,7 @@ description: Scan every project related to one of our watchthelight-labs project
 Run these in order, without asking, and report briefly at the end (actionable items first). Same steps on Windows, macOS and a cloud run.
 
 **Where things are**
-- Project root (private project-legion): `$LEGION_ROOT`, else the first that exists of `C:\Users\Hackintosh`, `~/Hackintosh`, `~/src/project-legion`, `~/project-legion`. It holds `research/upstream/watchlist.json` (what to follow, edit by hand), `state.json` (cursors), `redaction-map.json` (private, never published) and `scripts/upstream/scan.py`.
+- Project root (the private project repo): `$LEGION_ROOT`. If it is not set, ask where the private project repo is and do not guess. It holds `research/upstream/watchlist.json` (what to follow, edit by hand), `state.json` (cursors), `redaction-map.json` (private, never published) and `scripts/upstream/scan.py`.
 - Research repo (public): `~/src/research` (clone `watchthelight-labs/research` if missing). Write-ups go to `scout/<target>/<YYYY-MM-DD>.md`, run reports to `scout/reports/<YYYY-MM-DD>.md`, logs to `logs/` through `tools/ingest.py`.
 - Labs checkouts: `~/src/<repo>` (clone if missing). Commit as `watchthelight <admin@watchthelight.org>`, lowercase, no AI attribution, no em dashes.
 - Targets and their labs repo, credit section and keywords: in the watchlist (`xe`, `nvgfx`, `mt7925-wifi`, `mt7925-wifi-native`, `mt7925-bt`, `legion-efi`, `cpu-power`, `audio`, `i2c`, `ite-kbd`, `cbmr`).
@@ -30,7 +30,7 @@ Run these in order, without asking, and report briefly at the end (actionable it
    - Tracker: `python scripts/tracker.py add-research "<topic>" "<claim>" --url <url> --source-type <GitHub commit|release|issue|forum> --confidence <...> --notes "upstream-scout <date>"` for every notable or actionable finding.
    - Labs issues: when a finding bears on an open issue of ours, comment there (short, humanized, link to the source and the write-up).
    - Conversations: right after every comment, issue or PR comment we post (on someone else's repo, or answering someone on ours), `log_contact(url=<comment or issue url>, who=['github:<login>'], why=<what we are there for>, stance=<our offer or position>, summary=<one sentence>, project='legion-hackintosh', tracker_ids=[...])` and echo the receipt. The server then follows the thread and puts replies in `inbox`. `mark_seen` the inbox events this run answered.
-   - watchthelight: one note per run, "Upstream scout <date>: <targets>" (scope project:legion-hackintosh), type open_loop only when non-conversation work is actionable (outreach follow-up lives in threads now), else fact; echo the receipt.
+   - watchthelight: one note per run, `Upstream scout <date>: <targets>` (scope project:legion-hackintosh), type open_loop only when non-conversation work is actionable (outreach follow-up lives in threads now), else fact; echo the receipt.
 8. **Credit** (auto-publish, Bash's standing decision):
    - Every new project we learned from gets an entry in the target's credit section (`credit.heading` in the watchlist), in that section's style (`table` row or `bullets` line; follow the existing entries' wording and length). If the labs repo has no credit section yet, add `## Credits` before `## Licence`.
    - A credited project with a new capability that matters to us gets its entry updated (e.g. "internal eDP support since 0.4.0").

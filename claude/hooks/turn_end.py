@@ -68,7 +68,7 @@ def turn_details(tp, offset):
             continue
         m = rec.get("message") or {}
         if not prompt and H.is_real_prompt(rec):
-            prompt = " ".join(H.prompt_text(m.get("content")).split())[:160]
+            prompt = " ".join(H.redact(H.prompt_text(m.get("content"))).split())[:160]
         elif rec.get("type") == "assistant":
             for b in m.get("content") or []:
                 if isinstance(b, dict) and b.get("type") == "tool_use":

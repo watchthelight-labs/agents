@@ -5,13 +5,13 @@ description: Prepare a pull request for nullmoth/nvidia-macos-driver from NvGfx 
 
 # NullMoth PR preparation
 
-Upstream: github.com/nullmoth/nvidia-macos-driver, default branch `main`. Clean clone at `~/src/upstream-nmd` (partial
+Upstream: github.com/nullmoth/nvidia-macos-driver, default branch `main`. Use a clean clone of it (called the upstream clone below; partial
 clone, `blob:none`: fetch fork commits with `git format-patch` + `git am -3`, a short SHA cannot be fetched). Fork commits
-live in `~/src/NvGfx-2.4.3` (branch `nvgfx-2.4.3`, the fork on upstream v2.4.1; older lines in `~/src/NvGfx`). Drafts,
-patches and the upstream-ready note go to `~/Hackintosh/evidence/native/<topic>/` (`UPSTREAM.md`, `PR-<branch>.md`,
+live in the local clone of the fork (branch `nvgfx-2.4.3`, on upstream v2.4.1). Drafts,
+patches and the upstream-ready note go to `$LEGION_ROOT/evidence/native/<topic>/` (`UPSTREAM.md`, `PR-<branch>.md`,
 `0001-<branch>.patch`) unless the request names another folder.
 
-Read `~/src/upstream-nmd/CONTRIBUTING.md` and `.github/pull_request_template.md` first; they change.
+Read `CONTRIBUTING.md` in the upstream clone and `.github/pull_request_template.md` first; they change.
 
 ## The rule that is not negotiable
 
@@ -25,8 +25,8 @@ fine; disguise is not.
 
 1. **Scope.** One change per branch. If the fork commits mix a fix with trace or diagnostic code, take only the fix.
    Branch name = the fix in two or three words (`fetch-off-zero-reads`, `a8-render-targets`).
-2. **Branch.** `git -C ~/src/upstream-nmd fetch origin && git checkout -b <name> origin/main`; apply the fork commits
-   with `git -C ~/src/NvGfx-2.4.3 format-patch -<n> <last-sha> --stdout | git am -3`; squash to one commit
+2. **Branch.** `git -C <upstream clone> fetch origin && git checkout -b <name> origin/main`; apply the fork commits
+   with `git -C <fork clone> format-patch -<n> <last-sha> --stdout | git am -3`; squash to one commit
    (`git reset --soft origin/main` then commit).
 3. **Commit message.** `component: short summary` under 72 characters (`NVMTLDriver: ...`, `NVRMFB: ...`,
    `translator: ...`), then a plain paragraph: what was wrong, what the change does. Author `watchthelight
@@ -37,7 +37,7 @@ fine; disguise is not.
    phrasing). Keep the `<wtl>` tags on Bash's hunks (his decision, 2026-10-19): `// <wtl>` ... `// </wtl>` stays in
    the PR branch. Strip tracker IDs (I-0xx, N-xxx) from comments. Diff the result against the fork commit to be sure no
    behaviour moved.
-5. **Build.** Plugin: from `~/src/upstream-nmd/plugin`:
+5. **Build.** Plugin: from `plugin/` in the upstream clone:
    `xcrun clang -arch x86_64 -mmacosx-version-min=15.0 -bundle -fobjc-arc -O1 -DNVMTL_RELEASE=1 -Wno-protocol
    -Wno-incomplete-implementation -Werror=unguarded-availability-new -I"$HOME/src/deps/Vulkan-Headers/include"
    -o <out>/NVMTLDriver NVMTLDevice.m -framework Foundation -framework Metal -framework IOSurface -framework IOKit
@@ -51,8 +51,8 @@ fine; disguise is not.
    `evidence/native/N-xx/`). Card: RTX 5070 Laptop (GB206, 10DE:2D18), macOS 26.7.1 (25G241), Lenovo Legion 5 15IAX10.
    Short. No "Fixes #" unless an issue exists. The attestation line is not included; GitHub adds the template when the
    PR is opened on the web, and `nullpr` posts the file as given.
-7. **Lint.** `python3 ~/.claude/skills/humanize/scripts/slop_lint.py <draft>` must report 0 hard; fix soft hits that
-   read like a machine. No em dashes.
+7. **Lint.** `python3 ~/.claude/skills/humanize/scripts/slop_lint.py <draft>` when that file exists, else
+   `python3 scripts/upstream/lint_public.py <draft>` in the project root (`$LEGION_ROOT`). It must report 0 hard; fix soft hits that read like a machine. No em dashes.
 8. **Patch and record.** `git format-patch -1 HEAD --stdout > 0001-<name>.patch`; note branch, commit, files and build
    result in the handoff; `remember` the state under project:legion-hackintosh.
 9. **Hand over.** Tell Bash the branch, the draft path and the `nullpr` line to run. Do not push, do not open the PR,

@@ -32,7 +32,7 @@ def collect(tp):
         if t == "system" and rec.get("subtype") == "compact_boundary":
             compactions += 1
         elif t == "user" and H.is_real_prompt(rec):
-            txt = H.prompt_text(m.get("content")).strip()
+            txt = H.redact(H.prompt_text(m.get("content"))).strip()
             if re.fullmatch(r"/[\w-]+(\s+\S+){0,2}", txt):
                 continue  # bare slash command (/compact, /exit ...), no task content
             prompts.append(txt)
@@ -53,7 +53,7 @@ def collect(tp):
                         seen.add(p)
                         files.append(p)
                 elif n in H.SHELL_TOOLS and i.get("run_in_background"):
-                    bg.append(" ".join(str(i.get("command") or "").split())[:160])
+                    bg.append(" ".join(H.redact(i.get("command")).split())[:160])
     return {"prompts": prompts[-6:], "constraints": list(dict.fromkeys(constraints))[-12:],
             "files": files[-40:], "bg": bg[-5:], "compactions": compactions,
             "cwd": cwd, "branch": branch}
@@ -79,6 +79,22 @@ def render(sess, info):
     return "\n".join(out) + "\n"
 
 
+def prune(now=None):
+    """Delete saved states older than MAX_AGE (they are never read again)."""
+    now = now or time.time()
+    try:
+        names = os.listdir(STATE_DIR)
+    except OSError:
+        return
+    for n in names:
+        p = os.path.join(STATE_DIR, n)
+        try:
+            if n.endswith((".md", ".tmp")) and now - os.path.getmtime(p) > MAX_AGE:
+                os.remove(p)
+        except OSError:
+            pass
+
+
 def main():
     d = H.read_input()
     ev = d.get("hook_event_name") or ""
@@ -92,6 +108,7 @@ def main():
             return
         info = collect(tp)
         os.makedirs(STATE_DIR, exist_ok=True)
+        prune()
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             f.write(render(sess, info))
